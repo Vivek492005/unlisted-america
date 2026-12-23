@@ -9,12 +9,22 @@
   "use strict";
   var STOPS = [
     { label: "Unlisted", find: function () { var h = document.getElementById("problem-title"); return h && h.closest("section"); } },
-    { label: "References", find: function () { return document.getElementById("showcase"); } },
+    { label: "References", find: function () { return document.getElementById("showcase-teaser") || document.getElementById("showcase"); } },
     { label: "The check", find: function () { return document.getElementById("quiz"); } },
     { label: "How it works", find: function () { return document.getElementById("how"); } },
     { label: "Free preview", find: function () { return document.getElementById("preview"); } }
   ];
-  var stops = STOPS.map(function (s) { return { label: s.label, el: s.find() }; }).filter(function (s) { return s.el; });
+  var stopDefs = STOPS;
+  if (document.body.getAttribute("data-page") === "showcase") {
+    stopDefs = [
+      { label: "Categories", find: function () { return document.getElementById("showcase"); } },
+      { label: "Food & Drink", find: function () { return document.getElementById("food-trucks"); } },
+      { label: "Beauty", find: function () { return document.getElementById("barber-shops"); } },
+      { label: "More types", find: function () { return document.getElementById("pet-grooming-vets"); } },
+      { label: "Free preview", find: function () { return document.querySelector(".section-dark"); } }
+    ];
+  }
+  var stops = stopDefs.map(function (s) { return { label: s.label, el: s.find() }; }).filter(function (s) { return s.el; });
   if (stops.length < 2) return;
   var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
