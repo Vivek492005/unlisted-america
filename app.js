@@ -22,7 +22,7 @@
       esc(item.name) + ' by ' + esc(item.credit) + ' — reference design">' +
       '<img class="panel-shot" src="' + esc(shotURL(item, big ? 1200 : 800)) + '" alt="" aria-hidden="true" ' +
       'loading="lazy" decoding="async" width="800" height="500" ' +
-      'onload="this.classList.add(\'is-loaded\')" onerror="this.remove()">' +
+      'onload="if(this.naturalWidth<=400)this.remove();else this.classList.add(\'is-loaded\')" onerror="this.remove()">' +
       '<span class="panel-initial" aria-hidden="true">' + initial + "</span>" +
       '<span class="panel-cat">' + esc(item.category) + "</span>" +
       '<span class="panel-name">' + esc(item.name) + "</span></div>";

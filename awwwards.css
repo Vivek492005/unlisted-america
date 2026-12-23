@@ -146,17 +146,18 @@ main,.site-footer{position:relative;z-index:1}
    (awwwards.css loads last). The board itself is built by awwwards-fx.js;
    if JS fails, no overlay exists and the hold below reveals the page. */
 html.pl::before,html.pl::after{display:none!important;animation:none!important}
-html.pl body{animation:sf-hold 1.9s step-end}
+html.pl body{animation:sf-hold 4.5s step-end}
 html.pl.sf-reveal body,html.pl.pl-done body{animation:none}
 @keyframes sf-hold{from{visibility:hidden}to{visibility:visible}}
 .sf-intro{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:clamp(14px,3vh,26px);
   background:radial-gradient(900px 520px at 50% 38%,#FFF8EC,var(--cream) 70%);
-  transition:transform .45s cubic-bezier(.7,0,.3,1);cursor:pointer}
+  transition:transform .6s cubic-bezier(.7,0,.3,1);cursor:pointer}
 .sf-intro.sf-lift{transform:translateY(-101%)}
 .sf-stars{display:flex;gap:clamp(8px,2vw,16px);color:#0A3161;font-size:clamp(.7rem,2vw,1rem)}
-.sf-stars i{font-style:normal;opacity:0;animation:sf-star .4s ease forwards}
+.sf-stars i{font-style:normal;opacity:0;animation:sf-star .5s ease forwards,sf-twinkle 1.6s ease-in-out .6s infinite alternate}
 @keyframes sf-star{to{opacity:1}}
+@keyframes sf-twinkle{from{transform:scale(1);opacity:.65}to{transform:scale(1.35);opacity:1}}
 .sf-board{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.4vw,12px);
   padding:clamp(16px,3.4vw,30px) clamp(18px,4vw,38px);border-radius:18px;
   background:linear-gradient(180deg,#0D3B73,#0A3161 55%,#08264C);
@@ -171,14 +172,21 @@ html.pl.sf-reveal body,html.pl.pl-done body{animation:none}
 .sf-tile::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;
   background:rgba(0,0,0,.45);box-shadow:0 1px 0 rgba(255,255,255,.12)}
 .sf-tile b{font-weight:800;display:block}
-.sf-tile.sf-flip b{animation:sf-flip .09s linear}
-@keyframes sf-flip{from{transform:rotateX(-72deg);opacity:.35}to{transform:rotateX(0);opacity:1}}
-.sf-strip{width:100%;height:7px;border-radius:99px;
+.sf-tile{perspective:300px}
+.sf-tile b{transform-origin:50% 50%}
+.sf-tile.sf-flip b{animation:sf-flip .17s cubic-bezier(.3,.7,.4,1)}
+@keyframes sf-flip{0%{transform:rotateX(82deg);opacity:.25}55%{transform:rotateX(-14deg);opacity:1}100%{transform:rotateX(0);opacity:1}}
+.sf-strip{width:100%;height:7px;border-radius:99px;transform:scaleX(0);transform-origin:left;
+  transition:transform .55s cubic-bezier(.7,0,.3,1);
   background:repeating-linear-gradient(90deg,var(--red) 0 46px,#FFF6E8 46px 92px)}
+.sf-strip.sf-on{transform:scaleX(1)}
 .sf-line{font:700 clamp(.68rem,2vw,.82rem)/1 var(--sans);letter-spacing:.3em;
-  text-transform:uppercase;color:#FFF6E8;opacity:0;transition:opacity .35s ease}
-.sf-line.sf-on{opacity:1}
+  text-transform:uppercase;color:#FFF6E8;opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease}
+.sf-line.sf-on{opacity:1;transform:none}
 .sf-line .sf-dot{color:#FF8A9B}
+.sf-skip{position:absolute;right:18px;bottom:16px;font:600 .72rem/1 var(--sans);
+  letter-spacing:.18em;text-transform:uppercase;color:rgba(20,22,26,.55);
+  border:1px solid rgba(20,22,26,.25);border-radius:99px;padding:8px 14px;background:rgba(255,248,236,.7)}
 @media (prefers-reduced-motion:reduce){.sf-intro{display:none}}
 
 /* ---------- Hero map blend: calm zone behind the headline ----------
@@ -205,3 +213,13 @@ html.pl.sf-reveal body,html.pl.pl-done body{animation:none}
             mask-image:linear-gradient(180deg,rgba(0,0,0,.25) 0,#000 46%);
     -webkit-mask-composite:source-over;mask-composite:add}
 }
+
+/* 6e live-site fixes */
+.aw-giant{z-index:-1;opacity:.35}
+@media (max-width:700px){.aw-giant{display:none}}
+@media (max-width:400px){
+  .site-header .wordmark{font-size:1.15rem}
+  .site-header .btn-small{padding:8px 13px;font-size:.84rem}
+}
+.domain-row a.filter-btn,.domain-nav .filter-btn{min-height:44px;display:inline-flex;align-items:center}
+.site-footer::after{content:none}
