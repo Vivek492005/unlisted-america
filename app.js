@@ -50,27 +50,7 @@
   var statRefs = $("#statRefs");
   if (statRefs && DATA.length) statRefs.textContent = String(DATA.length);
 
-  /* ---------- Showcase (grouped by domain) ----------
-     CHANGED from the live app.js: two-level filter (domain → business type) and
-     domain headings in the "All" view. cardHTML(), lightbox and prefill are unchanged.
-     Needs window.DOMAINS from data/domains.js; without it, it falls back to one flat list. */
-  var grid = $("#showcaseGrid"), filterBar = $("#filterBar"), countEl = $("#showcaseCount");
-  var activeDomain = "All", activeFilter = "All";
-
-  // Build the domain list; any category not in data/domains.js goes into "More".
-  var DOMAIN_LIST = (window.DOMAINS || []).map(function (d) {
-    return { name: d.name, categories: d.categories.filter(function (c) { return CATEGORIES.indexOf(c) >= 0; }) };
-  }).filter(function (d) { return d.categories.length; });
-  var mapped = [].concat.apply([], DOMAIN_LIST.map(function (d) { return d.categories; }));
-  var leftover = CATEGORIES.filter(function (c) { return mapped.indexOf(c) < 0; });
-  if (leftover.length) DOMAIN_LIST.push({ name: DOMAIN_LIST.length ? "More" : "All business types", categories: leftover });
-
-  function domainOf(cat) {
-    for (var i = 0; i < DOMAIN_LIST.length; i++) if (DOMAIN_LIST[i].categories.indexOf(cat) >= 0) return DOMAIN_LIST[i].name;
-    return "";
-  }
-  function countIn(test) { return DATA.filter(function (d) { return test(d.category); }).length; }
-
+  /* cardHTML kept from the previous showcase block: snippet [A] uses it but does not define it */
   function cardHTML(item, idx) {
     var tags = (item.styles || []).map(function (s) { return '<span class="tag">' + esc(s) + "</span>"; }).join("");
     return '<article class="card" data-category="' + esc(item.category) + '" data-idx="' + idx + '" tabindex="0" role="button" aria-label="View reference: ' + esc(item.name) + '">' +
@@ -84,97 +64,138 @@
       "</div></article>";
   }
 
-  function renderGrid() {
-    if (!grid) return;
-    var shown = 0, html = "";
-    var indexed = DATA.map(function (item, idx) { return { item: item, idx: idx }; });
-    if (activeDomain === "All") {
-      // grouped view: one heading per domain, cards in domain + category order
-      DOMAIN_LIST.forEach(function (d) {
-        var rows = [];
-        d.categories.forEach(function (c) {
-          rows = rows.concat(indexed.filter(function (x) { return x.item.category === c; }));
-        });
+  /* ---------- [A] Showcase, split into pages ---------- */
+  var grid = $("#showcaseGrid"), filterBar = $("#filterBar"), countEl = $("#showcaseCount");
+  var PAGE = "showcase.html";               // the one template page
+  var PREVIEW_PER_DOMAIN = 3;                // references shown per domain on the home page
+
+  // Domains from data/domains.js; any business type not listed there goes into "More".
+  var DOMAIN_LIST = (window.DOMAINS || []).map(function (d) {
+    return { name: d.name, categories: d.categories.filter(function (c) { return CATEGORIES.indexOf(c) >= 0; }) };
+  }).filter(function (d) { return d.categories.length; });
+  var mapped = [].concat.apply([], DOMAIN_LIST.map(function (d) { return d.categories; }));
+  var leftover = CATEGORIES.filter(function (c) { return mapped.indexOf(c) < 0; });
+  if (leftover.length) DOMAIN_LIST.push({ name: DOMAIN_LIST.length ? "More" : "All business types", categories: leftover });
+
+  // "Food & Drink" -> "food-drink", "Cafés & Coffee Bars" -> "cafes-coffee-bars"
+  function slug(s) {
+    return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+      .replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  function domainOf(cat) {
+    for (var i = 0; i < DOMAIN_LIST.length; i++) if (DOMAIN_LIST[i].categories.indexOf(cat) >= 0) return DOMAIN_LIST[i];
+    return null;
+  }
+  function pageURL(domain, cat) {
+    return PAGE + "?d=" + slug(domain.name) + (cat ? "&type=" + slug(cat) : "");
+  }
+  function itemsIn(domain) {             // a domain's references, in business-type order
+    var out = [];
+    domain.categories.forEach(function (c) {
+      DATA.forEach(function (item, idx) { if (item.category === c) out.push({ item: item, idx: idx }); });
+    });
+    return out;
+  }
+  function pickPreview(domain) {         // one per business type first, so the row shows variety
+    var rows = itemsIn(domain), picks = [], seen = {};
+    rows.forEach(function (x) { if (picks.length < PREVIEW_PER_DOMAIN && !seen[x.item.category]) { seen[x.item.category] = 1; picks.push(x); } });
+    rows.forEach(function (x) { if (picks.length < PREVIEW_PER_DOMAIN && picks.indexOf(x) < 0) picks.push(x); });
+    return picks;
+  }
+  function popIn() {
+    $$(".card", grid).forEach(function (c, n) { c.classList.add("pop"); c.style.animationDelay = Math.min(n * 40, 400) + "ms"; });
+  }
+  function domainNav(current) {          // the 6 domain pages, as real links
+    return DOMAIN_LIST.map(function (d) {
+      var on = current && d.name === current.name;
+      return '<a class="filter-btn domain-btn' + (on ? " active" : "") + '" href="' + pageURL(d) + '"' + (on ? ' aria-current="page"' : "") + ">" +
+        esc(d.name) + ' <span class="n">' + itemsIn(d).length + "</span></a>";
+    }).join("");
+  }
+
+  // Home page, or showcase.html without a valid ?d=: 3 references per domain + "See all"
+  function renderOverview() {
+    if (filterBar) {
+      filterBar.classList.add("has-domains");
+      filterBar.innerHTML = '<nav class="filter-row domain-row" aria-label="Showcase pages">' + domainNav(null) + "</nav>";
+    }
+    var html = "", shown = 0;
+    DOMAIN_LIST.forEach(function (d) {
+      var all = itemsIn(d); if (!all.length) return;
+      html += '<h3 class="domain-heading" data-key="domain:' + esc(d.name) + '">' +
+        '<a class="domain-name" href="' + pageURL(d) + '">' + esc(d.name) + "</a>" +
+        '<span class="domain-count">' + all.length + " references · " + d.categories.length + " business types</span>" +
+        '<a class="domain-all" href="' + pageURL(d) + '">See all ' + all.length + ' <span aria-hidden="true">→</span></a></h3>';
+      html += pickPreview(d).map(function (x) { shown++; return cardHTML(x.item, x.idx); }).join("");
+    });
+    grid.innerHTML = html; popIn();
+    if (countEl) countEl.textContent = "A taste of each domain: " + shown + " of " + DATA.length + " reference designs. Open a domain to see all of it.";
+  }
+
+  // showcase.html?d=<domain>: one domain, filterable by business type, type headings in "All"
+  function renderDomainPage(domain) {
+    var params = new URLSearchParams(location.search);
+    var activeType = "All";
+    domain.categories.forEach(function (c) { if (slug(c) === params.get("type")) activeType = c; });
+    var title = $("#pageTitle"), lede = $("#pageLede"), crumb = $("#pageCrumb"), nav = $("#domainNav");
+    var all = itemsIn(domain);
+    document.title = domain.name + " — Showcase · Practice demo";
+    if (title) title.textContent = domain.name;
+    if (crumb) crumb.textContent = domain.name;
+    if (lede) lede.textContent = all.length + " reference designs across " + domain.categories.length + " business types. Every one is a reference by its credited studio, not our work.";
+    if (nav) nav.innerHTML = domainNav(domain);
+
+    if (filterBar) {
+      filterBar.classList.add("has-domains");
+      filterBar.innerHTML = '<div class="filter-row domain-row type-row" role="group" aria-label="Business types in ' + esc(domain.name) + '">' +
+        '<button type="button" class="filter-btn" data-filter="All">All <span class="n">' + all.length + "</span></button>" +
+        domain.categories.map(function (c) {
+          return '<button type="button" class="filter-btn" data-filter="' + esc(c) + '">' + esc(c) +
+            ' <span class="n">' + all.filter(function (x) { return x.item.category === c; }).length + "</span></button>";
+        }).join("") + "</div>";
+      filterBar.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest(".filter-btn") : null;
+        if (!btn) return;
+        activeType = btn.getAttribute("data-filter");
+        draw();
+        // keep the address shareable: showcase.html?d=food-drink&type=food-trucks
+        var url = pageURL(domain, activeType === "All" ? null : activeType);
+        if (history.replaceState) history.replaceState(null, "", url);
+      });
+    }
+    function draw() {
+      $$(".filter-btn", filterBar).forEach(function (b) {
+        var on = b.getAttribute("data-filter") === activeType;
+        b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on));
+      });
+      var html = "", shown = 0;
+      domain.categories.forEach(function (c) {
+        if (activeType !== "All" && c !== activeType) return;
+        var rows = all.filter(function (x) { return x.item.category === c; });
         if (!rows.length) return;
-        html += '<h3 class="domain-heading" data-key="domain:' + esc(d.name) + '"><span class="domain-name">' + esc(d.name) +
-          '</span> <span class="domain-count">' + rows.length + " references · " + d.categories.length + " business types</span></h3>";
+        if (activeType === "All") {
+          html += '<h3 class="domain-heading type-heading" data-key="type:' + esc(c) + '"><span class="domain-name">' + esc(c) +
+            '</span><span class="domain-count">' + rows.length + " reference" + (rows.length === 1 ? "" : "s") + "</span></h3>";
+        }
         html += rows.map(function (x) { shown++; return cardHTML(x.item, x.idx); }).join("");
       });
-    } else {
-      html = indexed.filter(function (x) {
-        return domainOf(x.item.category) === activeDomain && (activeFilter === "All" || x.item.category === activeFilter);
-      }).map(function (x) { shown++; return cardHTML(x.item, x.idx); }).join("");
+      grid.innerHTML = html; popIn();
+      if (countEl) countEl.textContent = activeType === "All"
+        ? "Showing all " + shown + " reference designs in " + domain.name + "."
+        : "Showing " + shown + " reference designs for " + activeType + ".";
     }
-    grid.innerHTML = html;
-    $$(".card", grid).forEach(function (c, n) {
-      c.classList.add("pop");
-      c.style.animationDelay = Math.min(n * 40, 400) + "ms";
-    });
-    if (countEl) {
-      var d = DOMAIN_LIST.filter(function (x) { return x.name === activeDomain; })[0];
-      countEl.textContent = activeDomain === "All"
-        ? "Showing all " + shown + " reference designs across " + CATEGORIES.length + " business types, grouped into " + DOMAIN_LIST.length + " domains."
-        : activeFilter === "All"
-          ? "Showing " + shown + " reference designs in " + activeDomain + " (" + d.categories.length + " business types)."
-          : "Showing " + shown + " reference designs for " + activeFilter + " (" + activeDomain + ").";
-    }
+    draw();
   }
 
-  function syncBar() {
-    $$(".domain-btn", filterBar).forEach(function (b) {
-      var on = b.getAttribute("data-domain") === activeDomain;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-pressed", String(on));
-    });
-    var sub = $(".sub-row", filterBar);
-    if (!sub) return;
-    sub.hidden = activeDomain === "All";
-    sub.setAttribute("aria-label", "Business types in " + activeDomain);
-    $$(".filter-btn", sub).forEach(function (b) {
-      var f = b.getAttribute("data-filter");
-      var inDomain = f === "All" || domainOf(f) === activeDomain;
-      b.hidden = !inDomain;                 // hidden, not removed: Collections still clicks these
-      var on = f === activeFilter && inDomain;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-pressed", String(on));
-    });
-    var allBtn = $('.sub-row [data-filter="All"]', filterBar);
-    if (allBtn) allBtn.innerHTML = "All in " + esc(activeDomain) + ' <span class="n">' + countIn(function (c) { return domainOf(c) === activeDomain; }) + "</span>";
+  if (grid) {
+    var isPage = document.body.getAttribute("data-page") === "showcase";
+    var wanted = isPage ? new URLSearchParams(location.search).get("d") : null;
+    var current = null;
+    DOMAIN_LIST.forEach(function (d) { if (slug(d.name) === wanted) current = d; });
+    if (current) renderDomainPage(current); else renderOverview();
+    // an unknown ?d= (old or mistyped link) shows the overview; drop the bad address too
+    if (isPage && wanted && !current && history.replaceState) history.replaceState(null, "", location.pathname);
   }
-
-  if (filterBar) {
-    filterBar.classList.add("has-domains");
-    filterBar.innerHTML =
-      '<div class="filter-row domain-row" role="group" aria-label="Browse by domain">' +
-        '<button type="button" class="filter-btn domain-btn active" data-domain="All" aria-pressed="true">All <span class="n">' + DATA.length + "</span></button>" +
-        DOMAIN_LIST.map(function (d) {
-          return '<button type="button" class="filter-btn domain-btn" data-domain="' + esc(d.name) + '" aria-pressed="false">' + esc(d.name) +
-            ' <span class="n">' + countIn(function (c) { return d.categories.indexOf(c) >= 0; }) + "</span></button>";
-        }).join("") +
-      "</div>" +
-      '<div class="filter-row sub-row" role="group" aria-label="Business types" hidden>' +
-        '<button type="button" class="filter-btn" data-filter="All" aria-pressed="true">All</button>' +
-        CATEGORIES.map(function (c) {
-          return '<button type="button" class="filter-btn" data-filter="' + esc(c) + '" aria-pressed="false" hidden>' + esc(c) +
-            ' <span class="n">' + countIn(function (x) { return x === c; }) + "</span></button>";
-        }).join("") +
-      "</div>";
-    filterBar.addEventListener("click", function (e) {
-      var btn = e.target.closest ? e.target.closest(".filter-btn") : null;
-      if (!btn) return;
-      if (btn.hasAttribute("data-domain")) {
-        activeDomain = btn.getAttribute("data-domain");
-        activeFilter = "All";
-      } else {
-        var f = btn.getAttribute("data-filter");
-        if (f !== "All") activeDomain = domainOf(f) || activeDomain; // Collections can jump straight to any type
-        activeFilter = f;
-      }
-      syncBar();
-      renderGrid();
-    });
-  }
-  renderGrid();
 
   /* ---------- Lightbox ---------- */
   var lightbox = $("#lightbox"), lbBody = $("#lbBody"), lastFocus = null;
@@ -230,6 +251,11 @@
     typeSelect.appendChild(other);
   }
   function prefill(name, cat) {
+    // [B] no form on this page (showcase.html): carry the choice to the form on the home page
+    if (!form) {
+      location.href = "index.html?want=" + encodeURIComponent(name) + "&cat=" + encodeURIComponent(cat) + "#preview";
+      return;
+    }
     if (typeSelect && CATEGORIES.indexOf(cat) >= 0) typeSelect.value = cat;
     if (msgField) msgField.value = "I liked the " + name + " reference in " + cat + " — make mine feel like that.";
     closeLightbox();
@@ -242,6 +268,19 @@
     var btn = e.target.closest ? e.target.closest("[data-want]") : null;
     if (btn) prefill(btn.getAttribute("data-want"), btn.getAttribute("data-cat"));
   });
+  // [B] arriving from a showcase page: index.html?want=<name>&cat=<type>#preview
+  (function () {
+    var p = new URLSearchParams(location.search);
+    if (!form || !p.get("want")) return;
+    prefill(p.get("want"), p.get("cat") || "");
+    if (history.replaceState) history.replaceState(null, "", location.pathname + "#preview");  // tidy the address
+    // the smooth scroll started above runs while the page is still being built and gets lost;
+    // jump again once fonts, images and the other scripts have settled
+    window.addEventListener("load", function () {
+      var t = $("#preview");
+      if (t) t.scrollIntoView({ behavior: "instant", block: "start" });  // "auto" would follow html{scroll-behavior:smooth}
+    });
+  })();
   if (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -295,24 +334,16 @@
     if (picks.length < 3) picks = picks.concat(DATA.filter(function (d) { return picks.indexOf(d) < 0; }).slice(0, 3 - picks.length));
     featuredGrid.innerHTML = picks.map(function (item) { return cardHTML(item, DATA.indexOf(item)); }).join("");
   }
+  /* ---------- [C] Collections: links into the domain pages ---------- */
   var collectionsGrid = $("#collectionsGrid");
   if (collectionsGrid) {
     collectionsGrid.innerHTML = CATEGORIES.map(function (c) {
-      var n = DATA.filter(function (d) { return d.category === c; }).length;
-      return '<button type="button" class="collection-row" data-collection="' + esc(c) + '">' +
+      var n = DATA.filter(function (d) { return d.category === c; }).length, d = domainOf(c);
+      return '<a class="collection-row" data-collection="' + esc(c) + '" href="' + (d ? pageURL(d, c) : PAGE) + '">' +
         '<span class="c-name">' + esc(c) + '</span>' +
         '<span class="c-count">' + n + ' reference designs</span>' +
-        '<span class="c-arrow" aria-hidden="true">→</span></button>';
+        '<span class="c-arrow" aria-hidden="true">→</span></a>';
     }).join("");
-    collectionsGrid.addEventListener("click", function (e) {
-      var row = e.target.closest ? e.target.closest("[data-collection]") : null;
-      if (!row) return;
-      var cat = row.getAttribute("data-collection");
-      var btn = filterBar ? filterBar.querySelector('[data-filter="' + cat.replace(/"/g, "") + '"]') : null;
-      if (btn) btn.click();
-      var target = $("#showcase");
-      if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth" });
-    });
   }
   /* Lightbox from featured grid too */
   if (featuredGrid) {

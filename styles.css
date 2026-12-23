@@ -489,27 +489,6 @@ h3{font-size:1.3rem;font-weight:600}
    A tiny inline <head> script adds html.pl (first visit, motion allowed). The overlay
    counts 0→100 with an animatable integer (@property) and fades itself out after
    ~1.6s even if no other script ever runs. JS only ends it early once the page loads. */
-@property --pl-n{syntax:"<integer>";inherits:false;initial-value:0}
-html.pl::before,html.pl::after{position:fixed;z-index:9999;pointer-events:none;
-  animation:pl-out .45s cubic-bezier(.7,0,.3,1) 1.6s forwards}
-html.pl::before{content:"U";inset:0;display:grid;place-items:center;background:var(--cream);
-  font:italic 900 clamp(7rem,22vw,15rem)/1 var(--serif);color:transparent;
-  -webkit-text-stroke:2px var(--ink);
-  background-image:linear-gradient(var(--red),var(--red));background-repeat:no-repeat;
-  background-size:100% 0;background-position:bottom;
-  -webkit-background-clip:text;background-clip:text;
-  animation:pl-fill 1.5s cubic-bezier(.6,0,.2,1) forwards,pl-out .45s cubic-bezier(.7,0,.3,1) 1.6s forwards}
-/* the cream backdrop sits behind the clipped "U" on a second layer */
-html.pl body{animation:pl-hold 1.6s step-end}
-html.pl::after{content:counter(pl) "%";counter-reset:pl var(--pl-n);right:clamp(20px,4vw,48px);bottom:28px;
-  font:700 .8rem/1 var(--sans);letter-spacing:.2em;color:var(--ink-2);
-  animation:pl-count 1.5s cubic-bezier(.6,0,.2,1) forwards,pl-out .45s cubic-bezier(.7,0,.3,1) 1.6s forwards}
-html.pl.pl-done body{animation:none}
-html.pl.pl-done::before,html.pl.pl-done::after{animation:pl-out .45s cubic-bezier(.7,0,.3,1) forwards}
-@keyframes pl-fill{to{background-size:100% 100%}}
-@keyframes pl-count{to{--pl-n:100}}
-@keyframes pl-out{to{opacity:0;visibility:hidden;transform:translateY(-3%)}}
-@keyframes pl-hold{from{visibility:hidden}to{visibility:visible}}
 
 /* ---------- 2. Custom cursor (fine pointers only, added by JS) ---------- */
 .has-cursor,.has-cursor a,.has-cursor button,.has-cursor [role="button"]{cursor:none}
@@ -564,7 +543,7 @@ html.pl.pl-done::before,html.pl.pl-done::after{animation:pl-out .45s cubic-bezie
 }
 
 /* =================== Part B: the ring (added by ring-fx.js) =================== */
-.ring-stage{position:relative;height:clamp(250px,30vw,360px);margin:30px 0 -10px;perspective:1500px;perspective-origin:50% 20%;
+.ring-stage{position:relative;height:clamp(250px,30vw,360px);margin:30px 0 -10px;perspective:1500px;perspective-origin:50% 20%;overflow:hidden;overflow:clip;
   /* fade both ends into the section background: no visible box edges */
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);
           mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
@@ -862,3 +841,150 @@ main{position:relative;z-index:1}
   .hero-canvas{transition:none}
 }
 
+/* stop 3D-transformed children (ring panels, the phone) widening the page.
+   clip, unlike hidden, creates no scroll box, so position:sticky keeps working */
+main{overflow-x:clip}
+
+/* ---------- Grid / List switch (view-toggle.js) ---------- */
+.view-toggle{display:flex;justify-content:flex-end;gap:4px;margin:-6px 0 16px}
+.view-toggle button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink-2);font:700 .85rem/1 var(--sans);cursor:pointer;
+  transition:background .2s,color .2s,border-color .2s}
+.view-toggle button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+.view-toggle button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.vt-ico{width:14px;height:14px;display:inline-block;color:currentColor}
+.vt-grid{background:linear-gradient(currentColor,currentColor) 0 0/6px 6px,linear-gradient(currentColor,currentColor) 8px 0/6px 6px,
+  linear-gradient(currentColor,currentColor) 0 8px/6px 6px,linear-gradient(currentColor,currentColor) 8px 8px/6px 6px;background-repeat:no-repeat}
+.vt-list{background:linear-gradient(currentColor,currentColor) 0 1px/14px 2.5px,linear-gradient(currentColor,currentColor) 0 6px/14px 2.5px,
+  linear-gradient(currentColor,currentColor) 0 11px/14px 2.5px;background-repeat:no-repeat}
+
+/* List view: one row per reference */
+.card-grid.is-list{grid-template-columns:1fr;gap:10px}
+.card-grid.is-list .card{flex-direction:row;align-items:stretch;border-radius:14px}
+.card-grid.is-list .card,.fx-3d .card-grid.is-list .card:hover{transform:none}
+.card-grid.is-list .card:hover{box-shadow:none;background:#fff;border-color:rgba(200,16,46,.35)}
+.card-grid.is-list .card::after{display:none}
+.card-grid.is-list .panel{flex:0 0 76px;aspect-ratio:auto;padding:0;justify-content:center;align-items:center}
+.card-grid.is-list .panel .panel-cat,.card-grid.is-list .panel .panel-name{display:none}
+.card-grid.is-list .panel .panel-initial{position:relative;inset:auto;transform:none;font-size:2.2rem;opacity:.9}
+.card-grid.is-list .card-body{display:grid;align-items:center;gap:2px 22px;padding:12px 18px;
+  grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;
+  grid-template-areas:"chip tags actions" "title tags actions" "credit tags actions"}
+.card-grid.is-list .card-body .chip{grid-area:chip;justify-self:start}
+.card-grid.is-list .card-body h3{grid-area:title;font-size:1.1rem}
+.card-grid.is-list .card-body .credit{grid-area:credit;font-size:.85rem}
+.card-grid.is-list .card-body .tags{grid-area:tags;margin:0}
+.card-grid.is-list .card-body .card-actions{grid-area:actions;margin:0;padding:0;flex-wrap:nowrap}
+.card-grid.is-list .domain-heading{margin-top:28px}
+@media (max-width:720px){
+  .card-grid.is-list .card-body{grid-template-columns:1fr;grid-template-areas:"chip" "title" "credit" "actions"}
+  .card-grid.is-list .card-body .tags{display:none}
+  .card-grid.is-list .card-body .card-actions{flex-wrap:wrap;padding-top:6px}
+  .card-grid.is-list .panel{flex-basis:56px}
+}
+
+/* =================== Part B: US-map preloader (replaces the "U" preloader block from micro-fx) ===================
+   Pure CSS again: the outline is an SVG with its own CSS animation, embedded as a data URI,
+   so it needs no extra markup and no request. html.pl is added by the inline <head> script;
+   the overlay always ends by itself at 1.6s, and micro-fx.js ends it sooner when the page is ready.
+   The exit scales the map up slightly as it fades: it "hands off" to the hero map behind it. */
+@property --pl-n{syntax:"<integer>";inherits:false;initial-value:0}
+html.pl::before,html.pl::after{position:fixed;z-index:9999;pointer-events:none}
+html.pl::before{content:"";inset:0;background:var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 471 255'%3E%3Cstyle%3Epath{fill:none;stroke:%2314161A;stroke-width:2.2;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:d 1s cubic-bezier(.6,0,.2,1) forwards}circle{fill:%23C8102E;opacity:0;transform-box:fill-box;transform-origin:center;animation:p .45s cubic-bezier(.3,1.6,.5,1) forwards}@keyframes d{to{stroke-dashoffset:0}}@keyframes p{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}%3C/style%3E%3Cpath pathLength='1' d='M8.0 14.0L19.8 8.0L240.5 8.0L243.6 9.0L284.6 18.0L294.0 15.0L322.4 33.0L332.7 39.0L341.3 68.0L337.4 78.0L368.1 70.0L368.1 65.0L388.6 62.0L390.2 56.0L402.0 48.0L427.2 48.0L432.7 44.0L439.0 31.0L445.3 24.0L456.4 27.0L456.4 41.0L462.7 50.0L448.5 55.0L437.5 62.0L432.7 69.0L434.3 78.0L439.0 80.0L424.1 85.0L410.7 89.0L407.5 92.0L407.5 102.0L400.4 109.0L398.9 114.0L394.9 122.0L391.8 128.0L394.1 136.0L395.7 146.0L386.2 151.0L376.8 159.0L366.5 166.0L361.0 171.0L353.1 178.0L349.2 191.0L350.0 202.0L355.5 214.0L360.2 231.0L359.5 240.0L357.1 246.0L351.6 247.0L346.1 237.0L342.9 230.0L339.0 219.0L339.8 209.0L331.9 199.0L325.6 199.0L317.7 201.0L309.0 194.0L300.4 195.0L294.0 194.0L284.6 196.0L286.2 208.0L279.9 207.0L269.6 203.0L251.5 201.0L242.0 206.0L231.0 214.0L224.7 222.0L223.1 230.0L224.7 239.0L216.8 237.0L206.6 223.0L200.3 215.0L191.6 200.0L183.7 200.0L179.0 208.0L167.2 202.0L163.2 191.0L151.4 180.0L138.0 180.0L138.0 185.0L115.2 185.0L86.0 173.0L67.9 173.0L66.3 166.0L56.9 158.0L48.2 154.0L40.3 152.0L37.9 144.0L30.1 132.0L25.3 120.0L21.4 115.0L15.1 100.0L11.9 93.0L10.4 78.0L12.7 61.0L13.5 36.0L12.7 25.0L8.0 14.0Z'/%3E%3Ccircle cx='216.6' cy='236.0' r='4.5' style='animation-delay:0.90s'/%3E%3Ccircle cx='344.9' cy='232.4' r='4.5' style='animation-delay:0.95s'/%3E%3Ccircle cx='340.1' cy='142.0' r='4.5' style='animation-delay:1.00s'/%3E%3Ccircle cx='155.8' cy='141.1' r='4.5' style='animation-delay:1.05s'/%3E%3Ccircle cx='413.7' cy='53.2' r='4.5' style='animation-delay:1.10s'/%3E%3Ccircle cx='188.2' cy='145.8' r='4.5' style='animation-delay:1.15s'/%3E%3Ccircle cx='228.4' cy='62.5' r='4.5' style='animation-delay:1.20s'/%3E%3Ccircle cx='329.4' cy='138.4' r='4.5' style='animation-delay:1.25s'/%3E%3Ccircle cx='318.4' cy='147.5' r='4.5' style='animation-delay:1.30s'/%3E%3Ccircle cx='46.5' cy='102.7' r='4.5' style='animation-delay:1.35s'/%3E%3Ccircle cx='437.0' cy='61.4' r='4.5' style='animation-delay:1.40s'/%3E%3Ccircle cx='306.8' cy='136.4' r='4.5' style='animation-delay:1.45s'/%3E%3C/svg%3E") center 46%/min(78vw,620px) auto no-repeat;
+  animation:pl-out .55s cubic-bezier(.7,0,.3,1) 1.6s forwards}
+html.pl body{animation:pl-hold 1.6s step-end}
+html.pl::after{content:counter(pl) "%";counter-reset:pl var(--pl-n);left:50%;bottom:clamp(28px,8vh,64px);transform:translateX(-50%);
+  font:700 .74rem/1 var(--sans);letter-spacing:.24em;color:var(--ink-2);
+  animation:pl-count 1.4s cubic-bezier(.6,0,.2,1) forwards,pl-fade .3s ease 1.6s forwards}
+html.pl.pl-done body{animation:none}
+html.pl.pl-done::before{animation:pl-out .55s cubic-bezier(.7,0,.3,1) forwards}
+html.pl.pl-done::after{animation:pl-fade .3s ease forwards}
+@keyframes pl-count{to{--pl-n:100}}
+@keyframes pl-out{to{opacity:0;visibility:hidden;transform:scale(1.08)}}
+@keyframes pl-fade{to{opacity:0;visibility:hidden}}
+@keyframes pl-hold{from{visibility:hidden}to{visibility:visible}}
+@media (prefers-reduced-motion:reduce){html.pl::before,html.pl::after{display:none}}
+  padding:12px 26px;border-radius:999px;font-weight:700;font-size:1rem;text-decoration:none;
+  border:2px solid transparent;cursor:pointer;transition:transform .15s ease,background .15s ease,color .15s ease;font-family:var(--sans)}
+
+/* =================== Part B: strikethrough drawn by scroll (scroll-strike.js) =================== */
+/* scroll-strike.js sets --p (0→1) on the heading as it rises through the screen.
+   --s: how far the strike is drawn; --g: how far the marker under the new word is drawn. */
+.strike-on{--p:0;--s:clamp(0, (var(--p) - .08) / .45, 1);--g:clamp(0, (var(--p) - .5) / .4, 1)}
+.strike-word{position:relative;display:inline-block;color:rgb(20 22 26 / calc(1 - var(--s) * .5))}   /* fade the word, not the red line */
+.strike-word::after{content:"";position:absolute;left:-.04em;right:-.04em;top:54%;height:.085em;border-radius:.05em;
+  background:var(--red);transform-origin:left center;transform:rotate(-2.5deg) scaleX(var(--s))}
+.gain-word{position:relative;display:inline-block;z-index:0}
+.gain-word::after{content:"";position:absolute;z-index:-1;left:-.06em;right:-.06em;bottom:.06em;height:.34em;border-radius:.08em;
+  background:rgba(200,16,46,.16);transform-origin:left center;transform:scaleX(var(--g))}
+@media (prefers-reduced-motion:reduce){.strike-on{--p:1}}
+
+/* =================== Part B: journey rail (journey-rail.js) =================== */
+.j-rail{position:fixed;left:clamp(14px,2vw,30px);top:50%;z-index:80;height:min(52vh,420px);width:12px;
+  transform:translateY(-50%);pointer-events:none;opacity:0;transition:opacity .4s ease}
+.j-rail.is-on{opacity:1}
+.j-track,.j-fill{position:absolute;left:5px;top:0;width:2px;border-radius:2px}
+.j-track{bottom:0;background:var(--line)}
+.j-fill{height:100%;background:var(--red);transform-origin:top;transform:scaleY(var(--jp,0))}
+.j-stop{position:absolute;left:0;width:12px;height:12px;margin-top:-6px;border-radius:50%;
+  background:var(--cream);border:2px solid #B9AE9C;transition:background .3s,border-color .3s,transform .4s cubic-bezier(.3,1.6,.5,1)}
+.j-stop.is-past{background:var(--red);border-color:var(--red)}
+.j-stop.is-now{background:var(--red);border-color:var(--red);transform:scale(1.35);box-shadow:0 0 0 5px rgba(200,16,46,.14)}
+.j-label{position:absolute;left:22px;top:50%;transform:translate(-6px,-50%);white-space:nowrap;
+  font:700 .66rem/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);opacity:0;
+  transition:opacity .3s,transform .3s}
+.j-stop.is-now .j-label{opacity:1;transform:translate(0,-50%);color:var(--red-dark)}
+/* dark sections: keep the rail readable */
+.j-rail.on-dark .j-track{background:rgba(250,246,239,.25)}
+.j-rail.on-dark .j-stop:not(.is-past):not(.is-now){background:transparent;border-color:rgba(250,246,239,.5)}
+.j-rail.on-dark .j-stop.is-now .j-label{color:#F2B8C1}
+/* only where there is room beside the content; labels only where they can't touch it */
+@media (max-width:1099px){.j-rail{display:none}}
+@media (max-width:1379px){.j-label{display:none}}
+@media (prefers-reduced-motion:reduce){.j-rail,.j-stop,.j-label{transition:none}}
+
+/* PRACTICE DEMO — pages.css: the few new pieces the showcase pages need.
+   Loads after the other stylesheets. Everything else reuses existing classes. */
+
+/* Domain headings on the home page are links now */
+.domain-heading a{text-decoration:none;color:inherit}
+.domain-heading .domain-name{transition:color .2s}
+.domain-heading a.domain-name:hover{color:var(--red-dark)}
+.domain-heading .domain-count{margin-right:auto}
+.domain-all{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;
+  font-family:var(--sans);font-size:.92rem;font-weight:600;letter-spacing:0;
+  border:1px solid rgba(14,15,17,.2);background:rgba(255,252,246,.7);
+  transition:background .25s,color .25s,border-color .25s}
+.domain-all:hover{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+.domain-all span{transition:transform .3s var(--ease,ease)}
+.domain-all:hover span{transform:translateX(4px)}
+
+/* Business-type sub-headings on a domain page: lighter than the domain headings */
+.type-heading{margin-top:34px;padding-top:14px;border-top:1px solid rgba(14,15,17,.14)}
+.type-heading .domain-name{font-size:clamp(1.25rem,2vw,1.6rem)}
+
+/* Domain page header */
+.page-hero{padding:clamp(48px,7vw,104px) 0 clamp(20px,3vw,36px)}
+.crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--mono,monospace);font-size:.76rem;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.crumbs a{color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.crumbs a:hover{color:var(--red-dark)}
+.crumbs [aria-current]{color:var(--ink)}
+.page-hero h1{font-size:clamp(3rem,9vw,8.4rem);font-weight:330;letter-spacing:-.045em;line-height:.92;margin:.12em 0 .22em}
+.page-hero .lede{max-width:56ch}
+.domain-nav{display:flex;gap:10px;overflow-x:auto;padding:22px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.domain-nav::-webkit-scrollbar{display:none}
+.domain-nav .filter-btn{text-decoration:none;white-space:nowrap}
+.domain-nav .filter-btn[aria-current]{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+.page-showcase{padding-top:clamp(16px,3vw,32px)}
+
+/* Collections rows are links now (they were buttons) */
+a.collection-row{text-decoration:none;color:inherit}
+
+/* Home page: the domain bar is a row of page links */
+.domain-row a.filter-btn{text-decoration:none}
+
+@media(max-width:560px){
+  .domain-heading .domain-count{flex-basis:100%;order:3}
+  .domain-all{order:2}
+}
