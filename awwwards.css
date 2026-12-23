@@ -281,3 +281,34 @@ html.pl.sf-reveal body,html.pl.pl-done body{animation:none}
   .teaser-marquee-track{animation:none}
   .teaser-chip,.category-chip{transition:none}
 }
+
+/* ---------- Showcase pill CTA (hero + teaser) ---------- */
+.hero .cta-row{align-items:center}
+.btn-showcase-pill{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:12px;
+  min-height:60px;padding:16px 36px;border:2px solid var(--ink);border-radius:999px;
+  background:#FFFDF8;color:var(--ink);font-size:1.1rem;font-weight:800;letter-spacing:.01em;
+  line-height:1;text-decoration:none;box-shadow:0 16px 34px -18px rgba(20,22,26,.5);
+  transition:background .25s ease,border-color .25s ease,color .25s ease,transform .25s ease,box-shadow .25s ease}
+.btn-showcase-pill::after{content:"";position:absolute;inset:-2px;border-radius:inherit;z-index:-1;
+  border:2px solid rgba(200,16,46,.55);pointer-events:none;
+  animation:showcase-pill-pulse 2.4s ease-out infinite}
+@keyframes showcase-pill-pulse{0%{transform:scale(1);opacity:.75}70%,100%{transform:scale(1.045,1.16);opacity:0}}
+.btn-showcase-pill .pill-dot{flex:0 0 auto;width:10px;height:10px;border-radius:50%;
+  background:var(--red);box-shadow:0 0 0 4px rgba(200,16,46,.16)}
+.btn-showcase-pill .pill-arrow{display:inline-block;font-weight:800;
+  animation:showcase-pill-nudge 1.8s ease-in-out infinite}
+@keyframes showcase-pill-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+.btn-showcase-pill:hover,.btn-showcase-pill:focus-visible{background:var(--red);border-color:var(--red);
+  color:var(--cream);transform:translateY(-2px);box-shadow:0 20px 38px -18px rgba(200,16,46,.65)}
+.btn-showcase-pill:hover .pill-dot,.btn-showcase-pill:focus-visible .pill-dot{background:var(--cream);
+  box-shadow:0 0 0 4px rgba(250,246,239,.25)}
+.hero .btn-secondary-cta{min-height:52px;padding:13px 24px;font-size:.98rem;font-weight:700;
+  background:transparent;box-shadow:none}
+@media(max-width:700px){
+  .btn-showcase-pill{min-height:56px;padding:14px 28px;font-size:1.02rem;gap:10px}
+  .hero .btn-secondary-cta{min-height:52px}
+}
+@media(prefers-reduced-motion:reduce){
+  .btn-showcase-pill,.btn-showcase-pill .pill-arrow{transition:none}
+  .btn-showcase-pill::after,.btn-showcase-pill .pill-arrow{animation:none}
+}
