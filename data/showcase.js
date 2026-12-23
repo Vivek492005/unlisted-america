@@ -154,18 +154,18 @@ window.SHOWCASE = [
     "featured": false
   },
   {
-    "name": "Ms. Michelle's",
+    "name": "Pinchman's Café & Bakery",
     "category": "Bakeries & Desserts",
-    "credit": "Bowen Media",
-    "url": "http://www.msmichelles.com",
-    "awwwards": "https://www.awwwards.com/sites/ms-michelles",
+    "credit": "rob-roy",
+    "url": "https://pinchmans.ca/",
+    "awwwards": "https://www.awwwards.com/sites/pinchmans-cafe-bakery",
     "styles": [
       "Classic",
-      "Minimal"
+      "Photo-heavy"
     ],
     "teardown": [
-      "Awwwards Nominee built to highlight quality and integrity behind gluten-free cookies",
-      "E-commerce makes ordering simple for a bakery that moved online"
+      "Hours, address and phone sit up front, so a hungry visitor never has to hunt",
+      "Cake, gift-box and catering menus with prices turn browsing into pre-orders"
     ],
     "featured": false
   },
@@ -1050,18 +1050,18 @@ window.SHOWCASE = [
     "featured": false
   },
   {
-    "name": "Lior Flower Design",
+    "name": "Wuillemin Fleuristes",
     "category": "Florists & Gift Shops",
-    "credit": "credit not publicly listed",
-    "url": "https://www.liorflowerdesign.com/",
-    "awwwards": "https://www.awwwards.com/sites/lior-flower-design",
+    "credit": "EWM SA",
+    "url": "https://www.wuillemin-fleuristes.ch/",
+    "awwwards": "https://www.awwwards.com/sites/wuillemin-flowers",
     "styles": [
-      "Bold",
-      "Photo-heavy"
+      "Classic",
+      "Minimal"
     ],
     "teardown": [
-      "Awwwards Honorable Mention with red hero, fluid grids and embedded video",
-      "Named collections with prices and Order Now make it immediately shoppable"
+      "Heritage since 1972 leads the story, with weddings and events as clear paths",
+      "Trust cues up front: 24-hour delivery, freshness guarantee, hand-tied bouquets"
     ],
     "featured": false
   },
@@ -1421,7 +1421,7 @@ window.SHOWCASE = [
     "name": "Erewhon",
     "category": "Grocery, Deli & Markets",
     "credit": "credit not publicly listed",
-    "url": "http://www.erewhonmarket.com/",
+    "url": "https://erewhon.com/",
     "awwwards": null,
     "styles": [
       "Minimal",
