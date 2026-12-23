@@ -28,7 +28,7 @@
      (first visit this session + motion allowed). Tiles flip through
      characters and settle on UNLISTED / AMERICA, then the board
      curtains up into the hero. Click/tap/key skips. Safety timeout
-     force-hides by 1.9s; if this file fails, CSS reveals the page.
+     force-hides by 4.4s; if this file fails, CSS reveals the page.
      ================================================================== */
   (function splitFlapIntro() {
     var root = document.documentElement;
@@ -42,7 +42,7 @@
     overlay.setAttribute("role", "presentation");
     overlay.setAttribute("aria-hidden", "true");
     var stars = "";
-    for (var s = 0; s < 7; s++) stars += '<i style="animation-delay:' + (s * 70) + 'ms">★</i>';
+    for (var s = 0; s < 7; s++) stars += '<i style="animation-delay:' + (s * 110) + 'ms">★</i>';
     var rows = WORDS.map(function (w) {
       return '<div class="sf-row">' + w.split("").map(function () {
         return '<span class="sf-tile"><b>·</b></span>';
@@ -51,10 +51,12 @@
     overlay.innerHTML =
       '<div class="sf-stars">' + stars + "</div>" +
       '<div class="sf-board">' + rows + '<div class="sf-strip"></div>' +
-      '<div class="sf-line">Now boarding <span class="sf-dot">·</span> your business</div></div>';
+      '<div class="sf-line">Now boarding <span class="sf-dot">·</span> your business</div></div>' +
+      '<div class="sf-skip">Skip intro</div>';
     document.body.appendChild(overlay);
     var tiles = Array.prototype.slice.call(overlay.querySelectorAll(".sf-tile"));
     var line = overlay.querySelector(".sf-line");
+    var strip = overlay.querySelector(".sf-strip");
     var done = false, timers = [];
     function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
     function finish() {
@@ -64,33 +66,34 @@
         t.firstChild.textContent = (WORDS[0] + WORDS[1])[i];
         t.classList.remove("sf-flip");
       });
+      strip.classList.add("sf-on");
       line.classList.add("sf-on");
       root.classList.add("sf-reveal");
       requestAnimationFrame(function () { overlay.classList.add("sf-lift"); });
       setTimeout(function () {
         overlay.remove();
         root.classList.remove("pl", "sf-reveal");
-      }, 500);
+      }, 650);
       removeEventListener("keydown", finish);
     }
     overlay.addEventListener("pointerdown", finish);
     addEventListener("keydown", finish);
-    later(finish, 1150);            /* flips+hold done → curtain */
+    later(finish, 3050);            /* settle ~2.3s + strip/line + hold → curtain */
     later(function () {             /* absolute safety */
       if (overlay.isConnected) { overlay.remove(); root.classList.remove("pl", "sf-reveal"); }
-    }, 1900);
+    }, 4400);
     var flat = WORDS.join("");
     tiles.forEach(function (tile, i) {
-      var settleAt = 260 + i * 42;  /* last tile settles ~890ms */
+      var settleAt = 700 + i * 115; /* wave L→R, last tile settles ~2.31s */
       var iv = setInterval(function () {
         tile.firstChild.textContent = CHARS[Math.floor(Math.random() * CHARS.length)];
         tile.classList.remove("sf-flip"); void tile.offsetWidth; tile.classList.add("sf-flip");
-      }, 72);
+      }, 90);
       later(function () {
         clearInterval(iv);
         tile.firstChild.textContent = flat[i];
         tile.classList.remove("sf-flip"); void tile.offsetWidth; tile.classList.add("sf-flip");
-        if (i === tiles.length - 1) line.classList.add("sf-on");
+        if (i === tiles.length - 1) { strip.classList.add("sf-on"); later(function () { line.classList.add("sf-on"); }, 320); }
       }, settleAt);
       timers.push(iv);
     });
