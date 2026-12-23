@@ -81,7 +81,9 @@
       var arts = $$("article", cols);
       gsap.timeline({ scrollTrigger: { trigger: cols, start: "top 82%", once: true } })
         .fromTo(arts, { "--draw": 0 }, { "--draw": 1, duration: 0.9, stagger: 0.15, ease: "power3.inOut" })
-        .from($$("h3, p, .num", cols), { y: 24, opacity: 0, duration: 0.7, stagger: 0.05, ease: "power3.out" }, 0.25);
+        // .steps numbers are left out: they have their own CSS transition + highlight,
+        // and a CSS transition on a property GSAP also animates leaves it stuck part-way
+        .from($$(cols.classList.contains("steps") ? "h3, p" : "h3, p, .num", cols), { y: 24, opacity: 0, duration: 0.7, stagger: 0.05, ease: "power3.out" }, 0.25);
     });
 
     /* 5 — before/after: scroll drives the wipe by setting the real range input.

@@ -54,6 +54,7 @@
   function start(card) {
     var item = itemFor(card);
     if (!item || !OK[item.url]) return;
+    if (grid.classList.contains("is-list")) return;   // no previews in the compact List view
     var panel = card.querySelector(".panel");
     if (!panel) return;
     active = { card: card, panel: panel, layer: null, timers: [] };

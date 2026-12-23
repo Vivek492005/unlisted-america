@@ -26,9 +26,14 @@
     var active = pillRow && pillRow.querySelector(".filter-btn.active");
     if (!active || !ind) return;
     ind.style.transition = instant || reduced ? "none" : "";
-    ind.style.width = active.offsetWidth + "px";
-    ind.style.height = active.offsetHeight + "px";
-    ind.style.transform = "translate(" + active.offsetLeft + "px," + active.offsetTop + "px)";
+    // measured from real boxes, not offsetLeft/Top: those are relative to the nearest
+    // positioned ancestor, which isn't always the row the pill lives in
+    var a = active.getBoundingClientRect(), r = pillRow.getBoundingClientRect();
+    var x = a.left - r.left - pillRow.clientLeft + pillRow.scrollLeft;
+    var y = a.top - r.top - pillRow.clientTop + pillRow.scrollTop;
+    ind.style.width = a.width + "px";
+    ind.style.height = a.height + "px";
+    ind.style.transform = "translate(" + x + "px," + y + "px)";
   }
   if (pillRow && pillRow.querySelector(".filter-btn")) {
     ind = document.createElement("span");

@@ -18,7 +18,7 @@
       document.fonts ? document.fonts.ready : Promise.resolve()
     ]);
     // at least 0.7s so the "U" fill reads as intentional rather than a flicker
-    Promise.all([ready, new Promise(function (r) { setTimeout(r, 700); })]).then(finish);
+    Promise.all([ready, new Promise(function (r) { setTimeout(r, 1150); })]).then(finish);
   }
 
   /* ---------- 2. Custom cursor ---------- */
