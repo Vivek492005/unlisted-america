@@ -159,6 +159,7 @@ h3{font-size:1.3rem;font-weight:600}
 .quiz-step{text-transform:uppercase;letter-spacing:.16em;font-size:.75rem;font-weight:700;color:var(--red-dark)}
 .quiz-q{font-family:var(--serif);font-size:clamp(1.4rem,2.6vw,1.9rem);font-weight:600;line-height:1.25;margin:10px 0 26px}
 .quiz-actions{display:flex;gap:14px}
+.quiz-actions[hidden]{display:none}
 .quiz-actions .btn{flex:1}
 .quiz-result h3{font-size:1.7rem;margin-bottom:10px}
 .quiz-result .score{font-family:var(--serif);font-weight:900;font-size:3.2rem;color:var(--red-dark);line-height:1}
