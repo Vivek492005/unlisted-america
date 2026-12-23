@@ -38,7 +38,7 @@
 <!-- TODO: Instagram handle — account is being created. Add https://ig.me/m/<HANDLE> buttons (header, final CTA, footer) only once the real handle is supplied. No dead links until then. -->
 </head>
 <body data-page="showcase">
-<a class="skip-link" href="#showcase">Skip to showcase</a>
+<a class="skip-link" href="#showcase">Skip to categories</a>
 
 <header class="site-header" id="top">
   <a class="wordmark" href="index.html" aria-label="Unlisted America — home">Unlisted<span>America</span></a>
@@ -54,18 +54,17 @@
 <main>
   <section class="page-hero" aria-labelledby="pageTitle">
     <div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="showcase.html">Showcase</a><span aria-hidden="true">/</span><span id="pageCrumb" aria-current="page">All domains</span></nav>
-      <h1 id="pageTitle">All domains</h1>
-      <p class="lede" id="pageLede">Three references from each domain. Pick one to see all of it.</p>
-      <nav class="domain-nav" id="domainNav" aria-label="Showcase pages"></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><a href="showcase.html">Showcase</a><span aria-hidden="true">/</span><span id="pageCrumb" aria-current="page">All categories</span></nav>
+      <h1 id="pageTitle">Reference designs by business type.</h1>
+      <p class="lede" id="pageLede">89 reference designs across 20 business types. Every one is a reference by its credited studio, not our work.</p>
+      <nav class="category-nav" id="categoryNav" aria-label="Jump to a business category"></nav>
     </div>
   </section>
 
   <section class="section section-alt page-showcase" id="showcase" aria-label="Reference designs">
     <div class="wrap">
-      <div class="filter-bar" id="filterBar"></div>
       <p class="showcase-count" id="showcaseCount" aria-live="polite"></p>
-      <div class="card-grid" id="showcaseGrid"></div>
+      <div class="card-grid category-sections" id="showcaseGrid"></div>
       <p class="showcase-note">Every design on this page is a <strong>reference</strong> by its credited studio, not our work.</p>
     </div>
   </section>
@@ -132,6 +131,7 @@
 <script src="fx/preview-fx.js" defer></script>
 <script src="fx/micro-fx.js" defer></script>
 <script src="fx/motion-fx.js" defer></script>
+<script src="fx/journey-rail.js" defer></script>
 <script src="fx/awwwards-fx.js" defer></script>
 </body>
 </html>
