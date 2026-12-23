@@ -50,9 +50,27 @@
   var statRefs = $("#statRefs");
   if (statRefs && DATA.length) statRefs.textContent = String(DATA.length);
 
-  /* ---------- Showcase ---------- */
+  /* ---------- Showcase (grouped by domain) ----------
+     CHANGED from the live app.js: two-level filter (domain → business type) and
+     domain headings in the "All" view. cardHTML(), lightbox and prefill are unchanged.
+     Needs window.DOMAINS from data/domains.js; without it, it falls back to one flat list. */
   var grid = $("#showcaseGrid"), filterBar = $("#filterBar"), countEl = $("#showcaseCount");
-  var activeFilter = "All";
+  var activeDomain = "All", activeFilter = "All";
+
+  // Build the domain list; any category not in data/domains.js goes into "More".
+  var DOMAIN_LIST = (window.DOMAINS || []).map(function (d) {
+    return { name: d.name, categories: d.categories.filter(function (c) { return CATEGORIES.indexOf(c) >= 0; }) };
+  }).filter(function (d) { return d.categories.length; });
+  var mapped = [].concat.apply([], DOMAIN_LIST.map(function (d) { return d.categories; }));
+  var leftover = CATEGORIES.filter(function (c) { return mapped.indexOf(c) < 0; });
+  if (leftover.length) DOMAIN_LIST.push({ name: DOMAIN_LIST.length ? "More" : "All business types", categories: leftover });
+
+  function domainOf(cat) {
+    for (var i = 0; i < DOMAIN_LIST.length; i++) if (DOMAIN_LIST[i].categories.indexOf(cat) >= 0) return DOMAIN_LIST[i].name;
+    return "";
+  }
+  function countIn(test) { return DATA.filter(function (d) { return test(d.category); }).length; }
+
   function cardHTML(item, idx) {
     var tags = (item.styles || []).map(function (s) { return '<span class="tag">' + esc(s) + "</span>"; }).join("");
     return '<article class="card" data-category="' + esc(item.category) + '" data-idx="' + idx + '" tabindex="0" role="button" aria-label="View reference: ' + esc(item.name) + '">' +
@@ -65,36 +83,94 @@
       '<button type="button" class="want-btn" data-want="' + esc(item.name) + '" data-cat="' + esc(item.category) + '">I want one like this →</button></div>' +
       "</div></article>";
   }
+
   function renderGrid() {
     if (!grid) return;
-    var shown = 0;
-    grid.innerHTML = DATA.map(function (item, idx) {
-      var show = activeFilter === "All" || item.category === activeFilter;
-      if (show) shown++;
-      return show ? cardHTML(item, idx) : "";
-    }).join("");
+    var shown = 0, html = "";
+    var indexed = DATA.map(function (item, idx) { return { item: item, idx: idx }; });
+    if (activeDomain === "All") {
+      // grouped view: one heading per domain, cards in domain + category order
+      DOMAIN_LIST.forEach(function (d) {
+        var rows = [];
+        d.categories.forEach(function (c) {
+          rows = rows.concat(indexed.filter(function (x) { return x.item.category === c; }));
+        });
+        if (!rows.length) return;
+        html += '<h3 class="domain-heading" data-key="domain:' + esc(d.name) + '"><span class="domain-name">' + esc(d.name) +
+          '</span> <span class="domain-count">' + rows.length + " references · " + d.categories.length + " business types</span></h3>";
+        html += rows.map(function (x) { shown++; return cardHTML(x.item, x.idx); }).join("");
+      });
+    } else {
+      html = indexed.filter(function (x) {
+        return domainOf(x.item.category) === activeDomain && (activeFilter === "All" || x.item.category === activeFilter);
+      }).map(function (x) { shown++; return cardHTML(x.item, x.idx); }).join("");
+    }
+    grid.innerHTML = html;
     $$(".card", grid).forEach(function (c, n) {
       c.classList.add("pop");
       c.style.animationDelay = Math.min(n * 40, 400) + "ms";
     });
-    if (countEl) countEl.textContent = activeFilter === "All"
-      ? "Showing all " + shown + " reference designs across " + CATEGORIES.length + " business types."
-      : "Showing " + shown + " reference designs for " + activeFilter + ".";
+    if (countEl) {
+      var d = DOMAIN_LIST.filter(function (x) { return x.name === activeDomain; })[0];
+      countEl.textContent = activeDomain === "All"
+        ? "Showing all " + shown + " reference designs across " + CATEGORIES.length + " business types, grouped into " + DOMAIN_LIST.length + " domains."
+        : activeFilter === "All"
+          ? "Showing " + shown + " reference designs in " + activeDomain + " (" + d.categories.length + " business types)."
+          : "Showing " + shown + " reference designs for " + activeFilter + " (" + activeDomain + ").";
+    }
   }
+
+  function syncBar() {
+    $$(".domain-btn", filterBar).forEach(function (b) {
+      var on = b.getAttribute("data-domain") === activeDomain;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    var sub = $(".sub-row", filterBar);
+    if (!sub) return;
+    sub.hidden = activeDomain === "All";
+    sub.setAttribute("aria-label", "Business types in " + activeDomain);
+    $$(".filter-btn", sub).forEach(function (b) {
+      var f = b.getAttribute("data-filter");
+      var inDomain = f === "All" || domainOf(f) === activeDomain;
+      b.hidden = !inDomain;                 // hidden, not removed: Collections still clicks these
+      var on = f === activeFilter && inDomain;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    var allBtn = $('.sub-row [data-filter="All"]', filterBar);
+    if (allBtn) allBtn.innerHTML = "All in " + esc(activeDomain) + ' <span class="n">' + countIn(function (c) { return domainOf(c) === activeDomain; }) + "</span>";
+  }
+
   if (filterBar) {
-    var filters = ["All"].concat(CATEGORIES);
-    filterBar.innerHTML = filters.map(function (f) {
-      return '<button type="button" class="filter-btn' + (f === "All" ? " active" : "") + '" data-filter="' + esc(f) + '" aria-pressed="' + (f === "All") + '">' + esc(f) + "</button>";
-    }).join("");
+    filterBar.classList.add("has-domains");
+    filterBar.innerHTML =
+      '<div class="filter-row domain-row" role="group" aria-label="Browse by domain">' +
+        '<button type="button" class="filter-btn domain-btn active" data-domain="All" aria-pressed="true">All <span class="n">' + DATA.length + "</span></button>" +
+        DOMAIN_LIST.map(function (d) {
+          return '<button type="button" class="filter-btn domain-btn" data-domain="' + esc(d.name) + '" aria-pressed="false">' + esc(d.name) +
+            ' <span class="n">' + countIn(function (c) { return d.categories.indexOf(c) >= 0; }) + "</span></button>";
+        }).join("") +
+      "</div>" +
+      '<div class="filter-row sub-row" role="group" aria-label="Business types" hidden>' +
+        '<button type="button" class="filter-btn" data-filter="All" aria-pressed="true">All</button>' +
+        CATEGORIES.map(function (c) {
+          return '<button type="button" class="filter-btn" data-filter="' + esc(c) + '" aria-pressed="false" hidden>' + esc(c) +
+            ' <span class="n">' + countIn(function (x) { return x === c; }) + "</span></button>";
+        }).join("") +
+      "</div>";
     filterBar.addEventListener("click", function (e) {
       var btn = e.target.closest ? e.target.closest(".filter-btn") : null;
       if (!btn) return;
-      activeFilter = btn.getAttribute("data-filter");
-      $$(".filter-btn", filterBar).forEach(function (b) {
-        var on = b === btn;
-        b.classList.toggle("active", on);
-        b.setAttribute("aria-pressed", String(on));
-      });
+      if (btn.hasAttribute("data-domain")) {
+        activeDomain = btn.getAttribute("data-domain");
+        activeFilter = "All";
+      } else {
+        var f = btn.getAttribute("data-filter");
+        if (f !== "All") activeDomain = domainOf(f) || activeDomain; // Collections can jump straight to any type
+        activeFilter = f;
+      }
+      syncBar();
       renderGrid();
     });
   }
