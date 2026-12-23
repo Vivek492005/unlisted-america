@@ -41,7 +41,7 @@
     var s = 0, v = 0, raf = 0;               // stretch + velocity (spring)
     function frame() {
       raf = 0;
-      v += -0.054 * s - 0.084 * v;           // under-damped: 2-3 visible bounces
+      v += -0.034 * s - 0.052 * v;           // under-damped: long, visible wobble
       s += v;
       if (Math.abs(s) < 0.0006 && Math.abs(v) < 0.0006) {
         s = 0; v = 0; el.style.transform = ""; return;
@@ -51,27 +51,30 @@
       raf = requestAnimationFrame(frame);
     }
     function kick(impulse) {
-      v = clamp(v + impulse, -0.09, 0.09);
+      v = clamp(v + impulse, -0.16, 0.16);
       if (!raf) raf = requestAnimationFrame(frame);
     }
     function atBottom() {
-      return scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      return scrollY + innerHeight >= document.documentElement.scrollHeight - 48;
     }
     addEventListener("wheel", function (e) {
-      if (e.deltaY > 0 && atBottom()) kick(Math.min(e.deltaY, 140) * 0.00042);
+      if (e.deltaY > 0 && atBottom()) {
+        s = clamp(s + Math.min(e.deltaY, 220) * 0.00035, 0, 0.42);  // immediate stretch
+        kick(Math.min(e.deltaY, 220) * 0.0009);
+      }
     }, { passive: true });
     var lastY = scrollY, lastT = performance.now();
     addEventListener("scroll", function () {
       var now = performance.now(), vel = (scrollY - lastY) / Math.max(16, now - lastT);
       lastY = scrollY; lastT = now;
-      if (vel > 1.6 && atBottom()) kick(Math.min(vel * 0.014, 0.055));  // slam into the end
+      if (vel > 0.9 && atBottom()) kick(Math.min(vel * 0.024, 0.10));  // slam into the end
     }, { passive: true });
     var touchY = null;
     addEventListener("touchstart", function (e) { touchY = e.touches[0].clientY; }, { passive: true });
     addEventListener("touchmove", function (e) {
       if (touchY === null || !atBottom()) return;
       var pull = touchY - e.touches[0].clientY;      // dragging up past the end
-      if (pull > 0) { s = clamp(pull / 620, 0, 0.3); v = 0; if (!raf) raf = requestAnimationFrame(frame); }
+      if (pull > 0) { s = clamp(pull / 380, 0, 0.42); v = 0; if (!raf) raf = requestAnimationFrame(frame); }
     }, { passive: true });
     addEventListener("touchend", function () { touchY = null; if (s > 0.01) kick(0.004); }, { passive: true });
   })();
@@ -102,17 +105,17 @@
         var st = states.get(c.el), t = { ry: 0, y: 0, s: 1, mx: 0, my: 0 };
         if (pointer && !listView && c.el !== hovered && c.el.isConnected) {
           var dx = pointer.x - c.cx, dy = pointer.y - c.cy;
-          var inf = Math.exp(-(dx * dx + dy * dy) / (2 * 270 * 270));
+          var inf = Math.exp(-(dx * dx + dy * dy) / (2 * 300 * 300));
           if (inf > 0.01) {
-            t.ry = 13 * Math.tanh(dx / 190) * Math.min(1, inf * 1.6);
-            t.y = -15 * inf;
-            t.s = 1 + 0.035 * inf;
-            t.mx = clamp(dx * 0.02, -7, 7) * inf;
-            t.my = clamp(dy * 0.014, -5, 5) * inf;
+            t.ry = 20 * Math.tanh(dx / 190) * Math.min(1, inf * 1.6);
+            t.y = -26 * inf;
+            t.s = 1 + 0.06 * inf;
+            t.mx = clamp(dx * 0.034, -12, 12) * inf;
+            t.my = clamp(dy * 0.024, -9, 9) * inf;
           }
         }
-        ["ry", "y", "mx", "my"].forEach(function (k) { st[k] += (t[k] - st[k]) * 0.14; });
-        st.s += (t.s - st.s) * 0.14;
+        ["ry", "y", "mx", "my"].forEach(function (k) { st[k] += (t[k] - st[k]) * 0.16; });
+        st.s += (t.s - st.s) * 0.16;
         if (Math.abs(st.ry) > 0.02 || Math.abs(st.y) > 0.05 || Math.abs(st.s - 1) > 0.0005) settled = false;
         var el = c.el;
         el.style.setProperty("--aw-ry", st.ry.toFixed(2) + "deg");
@@ -182,22 +185,31 @@
     /* goo melt on the accent word */
     var em = h1.querySelector("em"), blur = svg.querySelector("feGaussianBlur");
     if (em && fine) {
-      var gooRaf = 0;
+      var gooRaf = 0, gooTimer = 0;
+      // The goo filter must NEVER linger: it is removed on finish, on
+      // pointerleave, and by a hard safety timeout even if rAF stalls.
+      function endGoo() {
+        if (gooRaf) cancelAnimationFrame(gooRaf);
+        gooRaf = 0;
+        clearTimeout(gooTimer); gooTimer = 0;
+        blur.setAttribute("stdDeviation", "0");
+        em.classList.remove("aw-gooing");
+        em.style.removeProperty("filter");
+      }
       em.addEventListener("pointerenter", function () {
         if (gooRaf || !h1.classList.contains("aw-free")) return;
         em.classList.add("aw-gooing");
+        gooTimer = setTimeout(endGoo, 950);   // safety: force-clean
         var t0 = performance.now();
         (function step(now) {
           var p = (now - t0) / 680;
-          if (p >= 1) {
-            blur.setAttribute("stdDeviation", "0");
-            em.classList.remove("aw-gooing"); gooRaf = 0; return;
-          }
+          if (p >= 1) { endGoo(); return; }
           var melt = 6.5 * Math.sin(Math.PI * p) * (1 + 0.35 * Math.sin(p * Math.PI * 4));
           blur.setAttribute("stdDeviation", Math.max(0, melt).toFixed(2));
           gooRaf = requestAnimationFrame(step);
         })(t0);
       });
+      em.addEventListener("pointerleave", endGoo);
     }
 
     /* letters react to cursor proximity */
@@ -386,6 +398,21 @@
     }).join("");
     hero.appendChild(box);
     modules.push("hotspots");
+    function pinOf(e) { return e.target.closest ? e.target.closest(".aw-pin") : null; }
+    box.addEventListener("mouseover", function (e) {
+      var pin = pinOf(e); if (pin) pin.classList.add("aw-open");
+    });
+    box.addEventListener("mouseout", function (e) {
+      var pin = pinOf(e);
+      if (pin && !(e.relatedTarget && pin.contains(e.relatedTarget)))
+        pin.classList.remove("aw-open");
+    });
+    box.addEventListener("focusin", function (e) {
+      var pin = pinOf(e); if (pin) pin.classList.add("aw-open");
+    });
+    box.addEventListener("focusout", function (e) {
+      var pin = pinOf(e); if (pin) pin.classList.remove("aw-open");
+    });
     box.addEventListener("click", function (e) {
       var pin = e.target.closest(".aw-pin");
       box.querySelectorAll(".aw-open").forEach(function (p) { if (p !== pin) p.classList.remove("aw-open"); });
