@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unlisted America — Websites for America's Unlisted Businesses</title>
+<meta name="description" content="We build fast, beautiful websites for food trucks, bakeries, barber shops and the local spots America already loves — starting with a free preview of your homepage.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Unlisted America — Websites for America's Unlisted Businesses">
+<meta property="og:description" content="The best businesses in America aren't on Google. Yet. Get a free preview of your homepage.">
+<meta property="og:image" content="favicon.svg">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ProfessionalService","name":"Unlisted America","description":"Websites for America's unlisted small businesses — food trucks, bakeries, barber shops and local spots, starting with a free homepage preview.","email":"vivekbartwal.tech@gmail.com","telephone":"+91 70883 43390","areaServed":"US"}
+</script>
+<!-- TODO: analytics — add Plausible/Umami/GA4 snippet here once the founders pick one. Track: category filter clicks, "I want one like this" clicks, form submissions. -->
+<!-- TODO: Instagram handle — account is being created. Add https://ig.me/m/<HANDLE> buttons (header, final CTA, footer) only once the real handle is supplied. No dead links until then. -->
+</head>
+<body>
+<a class="skip-link" href="#showcase">Skip to showcase</a>
+
+<header class="site-header" id="top">
+  <a class="wordmark" href="#top" aria-label="Unlisted America — home">Unlisted<span>America</span></a>
+  <nav class="main-nav" aria-label="Main">
+    <a href="#showcase">Showcase</a>
+    <a href="#how">How it works</a>
+    <a href="#faq">FAQ</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="btn btn-red btn-small" href="#preview">Get my free preview</a>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy reveal">
+        <p class="eyebrow"><span class="rule"></span>Websites for America's unlisted businesses</p>
+        <h1 id="hero-title">The best businesses in America aren't on Google. <em>Yet.</em></h1>
+        <p class="lede">We build fast, beautiful websites for food trucks, bakeries, barber shops and the local spots America already loves — starting with a free preview of your homepage.</p>
+        <div class="cta-row">
+          <a class="btn btn-red" href="#preview">Get my free preview</a>
+          <a class="btn btn-ghost" href="#showcase">See the showcase</a>
+        </div>
+        <p class="reassure">Free preview · No obligation · We reply within 2 business days</p>
+      </div>
+      <div class="hero-feature reveal" id="heroFeature" aria-label="Featured reference design">
+        <!-- Populated from data/showcase.js (featured entry). -->
+        <noscript><p class="noscript-note">Enable JavaScript to browse the reference showcase below.</p></noscript>
+      </div>
+    </div>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track" id="marqueeTrack"></div>
+    </div>
+  </section>
+
+  <!-- PROBLEM / STATS -->
+  <section class="section" aria-labelledby="problem-title">
+    <div class="wrap">
+      <p class="eyebrow"><span class="rule"></span>01 — The problem</p>
+      <h2 id="problem-title" class="reveal">Loved in person.<br>Invisible online.</h2>
+      <div class="stats reveal">
+        <div class="stat"><strong>1 in 6</strong><span>US small businesses still has no website <cite>(Clutch, 2025)</cite></span></div>
+        <div class="stat"><strong>20</strong><span>business types we build for</span></div>
+        <div class="stat"><strong id="statRefs">89</strong><span>reference designs to pick your standard from</span></div>
+        <div class="stat"><strong>Free</strong><span>homepage preview, no obligation</span></div>
+      </div>
+      <div class="cols-3 reveal">
+        <article><h3>No website, no customers from Google</h3><p>When someone nearby searches for what you sell, the businesses with websites get the call. Everyone else might as well not exist.</p></article>
+        <article><h3>A Facebook page isn't a website</h3><p>Your hours, menu and story are buried in a feed you don't control — and customers without Facebook can't see them at all.</p></article>
+        <article><h3>Your reviews deserve a home</h3><p>Years of five-star goodwill scattered across apps. A website puts your best proof front and center, where it sells for you.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOWCASE -->
+  <section class="section section-alt" id="showcase" aria-labelledby="showcase-title">
+    <div class="wrap">
+      <p class="eyebrow"><span class="rule"></span>02 — The showcase</p>
+      <h2 id="showcase-title" class="reveal">Pick a standard. We'll build to it.</h2>
+      <p class="section-lede reveal">The best websites in the world for businesses like yours — credited to their studios. Point at one and say <em>“make mine feel like that.”</em></p>
+      <div class="filter-bar" id="filterBar" role="group" aria-label="Filter showcase by business type"></div>
+      <p class="showcase-count" id="showcaseCount" aria-live="polite"></p>
+      <div class="card-grid" id="showcaseGrid"></div>
+      <p class="showcase-note">Every design above is a <strong>reference</strong> by its credited studio — not our work. Yours will be designed for your business, to the same standard.</p>
+    </div>
+  </section>
+
+  <!-- WINNERS SLOT -> Featured standards (same slot, honest content) -->
+  <section class="section featured-section" aria-labelledby="featured-title">
+    <div class="wrap">
+      <p class="eyebrow"><span class="rule"></span>Featured standards</p>
+      <h2 id="featured-title" class="reveal">Standards worth stealing<br>(the feeling, not the site).</h2>
+      <p class="section-lede reveal">A few reference designs we keep coming back to — credited to their studios, linked to the real thing.</p>
+      <div class="card-grid featured-grid" id="featuredGrid"></div>
+    </div>
+  </section>
+
+  <!-- COLLECTIONS SLOT -> 10 business types -->
+  <section class="section section-alt" aria-labelledby="collections-title">
+    <div class="wrap">
+      <p class="eyebrow"><span class="rule"></span>Collections</p>
+      <h2 id="collections-title" class="reveal">Explore by business type.</h2>
+      <p class="section-lede reveal">Twenty collections of reference designs — one for every kind of business we build for. Pick yours.</p>
+      <div class="collections reveal" id="collectionsGrid"></div>
+    </div>
+  </section>
+
+  <!-- WHAT EVERY SITE INCLUDES -->
+  <section class="section" aria-labelledby="includes-title">
+    <div class="wrap">
+      <p class="eyebrow"><span class="rule"></span>03 — The standard</p>
+      <h2 id="includes-title" class="reveal">Your business, this standard.</h2>
+      <div class="cols-4 reveal">
+        <article><span class="num">01</span><h3>Menu &amp; photos up front</h3><p>What you sell, looking as good as it tastes — services, prices where they help, galleries that do the talking.</p></article>
+        <article><span class="num">02</span><h3>Reviews where they belong</h3><p>Your stars, front and center — not buried on Facebook where half your customers never look.</p></article>
+        <article><span class="num">03</span><h3>Booking, ordering &amp; directions</h3><p>One tap to call, book, order, or navigate. No hunting, no dead ends.</p></article>
+        <article><span class="num">04</span><h3>Fast on every phone</h3><p>Most customers will find you on mobile, often from a map or a DM. Your site loads instantly and reads beautifully.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOUNDERS -->
+  <section class="section" aria-labelledby="founders-title">
+    <div class="wrap">
+      <p class="eyebrow"><span class="rule"></span>04 — Who we are</p>
+      <h2 id="founders-title" class="reveal">Two people. One obsession.</h2>
+      <!-- TODO: founder photos + bios — replace the placeholder portraits and lines below with real photos and confirmed bios. -->
+      <div class="founders reveal">
+        <article class="founder">
+          <div class="founder-photo" role="img" aria-label="Photo of Vivek Bartwal (placeholder)">V</div>
+          <h3>Vivek Bartwal</h3>
+          <p class="founder-role">Co-founder</p>
+          <p><!-- TODO: bio -->Builds the sites and the systems behind them — and believes every great local business deserves to be found.</p>
+        </article>
+        <article class="founder">
+          <div class="founder-photo" role="img" aria-label="Photo of Vidish Bijalwan (placeholder)">V</div>
+          <h3>Vidish Bijalwan</h3>
+          <p class="founder-role">Co-founder</p>
+          <p><!-- TODO: bio -->Design eye and client whisperer — makes sure your site feels like your business on its best day.</p>
+        </article>
+        <article class="own-block">
+          <h3>What you own</h3>
+          <ul>
+            <li>Your domain — registered to you</li>
+            <li>Your website — every page, every photo</li>
+            <li>Your content — take it anywhere, anytime</li>
+          </ul>
+          <p><strong>No lock-in, ever.</strong> If we ever part ways, your site goes with you.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLIENT WORK (hidden until first real client) -->
+  <section class="section" id="client-work" hidden aria-labelledby="client-title">
+    <div class="wrap">
+      <p class="eyebrow"><span class="rule"></span>Client work</p>
+      <h2 id="client-title">Recently listed.</h2>
+      <!-- TODO: unhide only when the first real client site is live. Never fill with placeholders that look real. -->
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="section" id="quiz" aria-labelledby="quiz-title">
+    <div class="wrap narrow">
+      <p class="eyebrow"><span class="rule"></span>05 — The check</p>
+      <h2 id="quiz-title" class="reveal">Is your business invisible?</h2>
+      <p class="section-lede reveal">Six questions. Two minutes. An honest answer.</p>
+      <div class="quiz reveal" id="quizBox">
+        <div class="quiz-progress" aria-hidden="true"><span id="quizBar"></span></div>
+        <p class="quiz-step" id="quizStep"></p>
+        <p class="quiz-q" id="quizQuestion"></p>
+        <div class="quiz-actions">
+          <button type="button" class="btn btn-ink" id="quizYes">Yes</button>
+          <button type="button" class="btn btn-ghost" id="quizNo">No</button>
+        </div>
+        <div class="quiz-result" id="quizResult" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEFORE / AFTER -->
+  <section class="section section-alt" aria-labelledby="ba-title">
+    <div class="wrap">
+      <p class="eyebrow"><span class="rule"></span>06 — The difference</p>
+      <h2 id="ba-title" class="reveal">A feed vs. a front door.</h2>
+      <p class="section-lede reveal">Drag the handle. Left: life as a Facebook page. Right: your own website.</p>
+      <div class="ba reveal" id="baSlider">
+        <div class="ba-panel ba-before" aria-label="Before: Facebook page only">
+          <span class="ba-label">Facebook page only</span>
+          <div class="ba-mock ba-mock-feed">
+            <p class="ba-mock-title">Your Business</p>
+            <p class="ba-mock-line dim">Page · Restaurant</p>
+            <p class="ba-mock-line">📸 Posted 3 weeks ago…</p>
+            <p class="ba-mock-line dim">Hours? Menu? Location? Scroll and hope.</p>
+            <p class="ba-mock-line">👍 412 likes · No website listed</p>
+            <p class="ba-mock-line dim">Customers without Facebook see nothing.</p>
+          </div>
+        </div>
+        <div class="ba-panel ba-after" id="baAfter" aria-label="After: your own website (concept)">
+          <span class="chip chip-concept">CONCEPT</span>
+          <span class="ba-label">Your own website</span>
+          <div class="ba-mock ba-mock-site">
+            <p class="ba-mock-brand">Your Business</p>
+            <p class="ba-mock-hero">The food your neighborhood<br>already loves.</p>
+            <p class="ba-mock-line">★★★★★ “Best in town” — 214 reviews</p>
+            <p class="ba-mock-cta">See the menu · Get directions · Call</p>
+            <p class="ba-mock-line dim">Open today until 9 PM · 5 min away</p>
+          </div>
+        </div>
+        <input type="range" id="baRange" min="0" max="100" value="50" aria-label="Reveal before and after">
+        <div class="ba-handle" id="baHandle" aria-hidden="true"><span>↔</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOBS SLOT -> Direct contact (same list-row slot, honest content) -->
+  <section class="section" aria-labelledby="contact-title">
+    <div class="wrap">
+      <p class="eyebrow"><span class="rule"></span>Direct contact</p>
+      <h2 id="contact-title" class="reveal">Talk to a human.<br>Us, specifically.</h2>
+      <div class="contact-rows reveal">
+        <a class="contact-row" href="https://wa.me/917088343390?text=Hi%20Unlisted%20America%2C%20I%20want%20my%20free%20homepage%20preview" target="_blank" rel="noopener">
+          <span class="contact-row-main"><strong>WhatsApp us</strong><small>Fastest reply · +91 70883 43390</small></span><span class="contact-row-cta">Message →</span></a>
+        <a class="contact-row" href="mailto:vivekbartwal.tech@gmail.com?subject=Free%20homepage%20preview%20for%20my%20business">
+          <span class="contact-row-main"><strong>Email us</strong><small>vivekbartwal.tech@gmail.com</small></span><span class="contact-row-cta">Write →</span></a>
+        <a class="contact-row" href="#preview">
+          <span class="contact-row-main"><strong>Request the free preview</strong><small>Two-minute form · reply within 2 business days</small></span><span class="contact-row-cta">Start →</span></a>
+        <a class="contact-row" href="tel:+917088343390">
+          <span class="contact-row-main"><strong>Call us</strong><small>Haven't heard back within 2 business days? Call us: +91 70883 43390</small></span><span class="contact-row-cta">Call →</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section section-alt" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <p class="eyebrow"><span class="rule"></span>07 — How it works</p>
+      <h2 id="how-title" class="reveal">From unlisted to unmissable.</h2>
+      <div class="cols-3 steps reveal">
+        <article><span class="num">01</span><h3>We find you</h3><p>Or you find us. Either way, it starts with a conversation, not a contract.</p></article>
+        <article><span class="num">02</span><h3>Free preview</h3><p>We design your homepage. You look. No obligation, no card, no pressure.</p></article>
+        <article><span class="num">03</span><h3>Launch in days</h3><p>50% to start, balance at launch. Optional care plan after; the website is yours either way.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS SLOT -> What happens after you hit send -->
+  <section class="section section-alt" aria-labelledby="process-title">
+    <div class="wrap">
+      <p class="eyebrow"><span class="rule"></span>The process</p>
+      <h2 id="process-title" class="reveal">From unlisted<br>to listed.</h2>
+      <div class="cols-3 steps reveal">
+        <article><span class="num">01</span><h3>You reach out</h3><p>Form, WhatsApp, or email — two minutes, no card, no commitment.</p></article>
+        <article><span class="num">02</span><h3>We design your preview</h3><p>Your homepage, designed around your business and the standard you picked. Reply within 2 business days.</p></article>
+        <article><span class="num">03</span><h3>You decide</h3><p>Love it? We launch the full site in days — 50% to start, balance at launch. Don't? You owe us nothing.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section-alt" id="faq" aria-labelledby="faq-title">
+    <div class="wrap narrow">
+      <p class="eyebrow"><span class="rule"></span>08 — Questions</p>
+      <h2 id="faq-title" class="reveal">Frequently asked.</h2>
+      <div class="faq reveal">
+        <details><summary>How much does it cost?</summary><p>Depends on scope — the preview is free, and most small-business sites land in the hundreds, not thousands. You'll know the exact number before you commit to anything.</p></details>
+        <details><summary>How long does it take?</summary><p>Preview in a few business days; a full site typically launches within days of approval, not months.</p></details>
+        <details><summary>What do you need from me?</summary><p>Your photos, menu or service list, and logo if you have one. We handle design, copy polish, and setup.</p></details>
+        <details><summary>I already have Facebook/Instagram. Isn't that enough?</summary><p>It's a start — but customers searching Google won't find a Facebook page the way they find a website, and you don't own your audience there. Your website is the home; social is the signpost.</p></details>
+        <details><summary>What if I don't like the preview?</summary><p>Then you owe us nothing. The preview is free precisely so you can judge before paying.</p></details>
+        <details><summary>Who owns the website?</summary><p>You do — domain, site, and content. No lock-in, ever.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT (dedicated section, after FAQ) -->
+  <section class="section" id="contact" aria-labelledby="contact-section-title">
+    <div class="wrap">
+      <p class="eyebrow"><span class="rule"></span>Contact</p>
+      <h2 id="contact-section-title" class="reveal">Talk to us.<br>Let's get you listed.</h2>
+      <p class="section-lede reveal">WhatsApp is fastest. Email works too. Either way, a human — one of us — replies within 2 business days.</p>
+      <div class="contact-cards reveal">
+        <a class="contact-card" href="https://wa.me/917088343390?text=Hi%20Unlisted%20America%2C%20I%20want%20my%20free%20homepage%20preview" target="_blank" rel="noopener">
+          <span class="contact-card-label">WhatsApp</span>
+          <strong>+91 70883 43390</strong>
+          <small>Prefilled message, one tap to send →</small>
+        </a>
+        <a class="contact-card" href="mailto:vivekbartwal.tech@gmail.com?subject=Free%20homepage%20preview%20for%20my%20business">
+          <span class="contact-card-label">Email</span>
+          <strong>vivekbartwal.tech@gmail.com</strong>
+          <small>Tell us about your business →</small>
+        </a>
+        <a class="contact-card" href="tel:+917088343390">
+          <span class="contact-card-label">Call (fallback)</span>
+          <strong>+91 70883 43390</strong>
+          <small>Haven't heard back within 2 business days? Call us.</small>
+        </a>
+        <a class="contact-card contact-card-cta" href="#preview">
+          <span class="contact-card-label">Free preview</span>
+          <strong>Request your homepage</strong>
+          <small>Two-minute form, no obligation →</small>
+        </a>
+        <!-- TODO: Instagram row — add https://ig.me/m/<HANDLE> card here once the Unlisted America handle exists. No dead links until then. -->
+      </div>
+      <p class="reassure reveal" style="margin-top:22px">We reply within 2 business days — and if you don't hear back, call us.</p>
+    </div>
+  </section>
+
+  <!-- FINAL CTA / FORM -->
+  <section class="section section-dark" id="preview" aria-labelledby="cta-title">
+    <div class="wrap cta-grid">
+      <div class="reveal">
+        <p class="eyebrow eyebrow-light"><span class="rule"></span>09 — Free preview</p>
+        <h2 id="cta-title">Let's get you listed.</h2>
+        <p class="section-lede light">Tell us about your business and we'll design your homepage — free, no obligation. Two minutes to look at, yours to judge.</p>
+        <div class="contact-direct">
+          <a class="btn btn-whatsapp" href="https://wa.me/917088343390?text=Hi%20Unlisted%20America%2C%20I%20want%20my%20free%20homepage%20preview" target="_blank" rel="noopener">Message us on WhatsApp</a>
+          <a class="btn btn-outline-light" href="mailto:vivekbartwal.tech@gmail.com?subject=Free%20homepage%20preview%20for%20my%20business">vivekbartwal.tech@gmail.com</a>
+        </div>
+        <p class="reassure light">We reply within 2 business days — and if you don't hear back, call us.</p>
+      </div>
+      <div class="form-card reveal">
+        <!-- Web3Forms: submissions are emailed to the address that owns the access key
+             (vivekbartwal.tech@gmail.com). Works on any static host, incl. Render.
+             Get a free key at https://web3forms.com — paste it below. -->
+        <form id="previewForm" name="free-preview" method="post" action="https://api.web3forms.com/submit" novalidate>
+          <input type="hidden" name="access_key" value="PASTE_WEB3FORMS_ACCESS_KEY_HERE">
+          <input type="hidden" name="subject" value="New free preview request — Unlisted America">
+          <input type="hidden" name="from_name" value="Unlisted America website">
+          <div class="field"><label for="f-name">Your name *</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
+          <div class="field"><label for="f-business">Business name *</label><input id="f-business" name="business" type="text" autocomplete="organization" required></div>
+          <div class="field-row">
+            <div class="field"><label for="f-city">City &amp; state *</label><input id="f-city" name="city" type="text" placeholder="McAllen, TX" required></div>
+            <div class="field"><label for="f-phone">WhatsApp / phone *</label><input id="f-phone" name="phone" type="tel" autocomplete="tel" required></div>
+          </div>
+          <div class="field"><label for="f-type">Business type *</label>
+            <select id="f-type" name="business_type" required>
+              <option value="">Choose one…</option>
+            </select>
+          </div>
+          <div class="field"><label for="f-social">Your Facebook / Instagram link <span class="optional">(optional)</span></label><input id="f-social" name="social" type="url" placeholder="https://facebook.com/yourbusiness"></div>
+          <div class="field"><label for="f-message">Anything we should know? <span class="optional">(optional)</span></label><textarea id="f-message" name="message" rows="3"></textarea></div>
+          <div class="hp" aria-hidden="true"><label>Leave this empty<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none"></label></div>
+          <p class="form-error" id="formError" role="alert" hidden></p>
+          <button type="submit" class="btn btn-red btn-block">Send my free preview request</button>
+          <p class="form-fine">Free preview · No obligation · Reply within 2 business days</p>
+        </form>
+        <div class="form-success" id="formSuccess" hidden tabindex="-1">
+          <h3>Got it — you're in the queue.</h3>
+          <p>We'll design your homepage preview and reply within 2 business days. Want to speed things up? Send us your best photos and menu on <a href="https://wa.me/917088343390?text=Hi%20Unlisted%20America%2C%20I%20just%20requested%20my%20free%20homepage%20preview" target="_blank" rel="noopener">WhatsApp</a>.</p>
+        </div>
+        <p class="call-fallback">Haven't heard back within 2 business days? Call us: <a href="tel:+917088343390">+91 70883 43390</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <a class="wordmark wordmark-light" href="#top">Unlisted<span>America</span></a>
+      <p>Websites for America's unlisted businesses — the local spots America already loves, finally online.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="#showcase">Showcase</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a href="#preview">Get my free preview</a>
+    </nav>
+    <div class="footer-contact">
+      <a href="mailto:vivekbartwal.tech@gmail.com?subject=Free%20homepage%20preview%20for%20my%20business">vivekbartwal.tech@gmail.com</a>
+      <a href="https://wa.me/917088343390?text=Hi%20Unlisted%20America%2C%20I%20want%20my%20free%20homepage%20preview" target="_blank" rel="noopener">WhatsApp: +91 70883 43390</a>
+      <p class="call-fallback">Haven't heard back within 2 business days? Call us: <a href="tel:+917088343390">+91 70883 43390</a></p>
+    </div>
+  </div>
+  <div class="wrap footer-base">
+    <p>© 2026 Unlisted America</p>
+    <p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a></p>
+    <p>Showcase designs are references by their credited studios.</p>
+  </div>
+</footer>
+
+<a class="wa-float" id="waFloat" href="https://wa.me/917088343390?text=Hi%20Unlisted%20America%2C%20I%20want%20my%20free%20homepage%20preview" target="_blank" rel="noopener" aria-label="Message Unlisted America on WhatsApp">
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg>
+</a>
+
+<nav class="mobile-bar" aria-label="Quick contact">
+  <a href="https://wa.me/917088343390?text=Hi%20Unlisted%20America%2C%20I%20want%20my%20free%20homepage%20preview" target="_blank" rel="noopener">WhatsApp</a>
+  <a class="mobile-bar-cta" href="#preview">Free preview</a>
+  <a href="tel:+917088343390">Call</a>
+</nav>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+  <div class="lightbox-backdrop" id="lbBackdrop"></div>
+  <div class="lightbox-card">
+    <button type="button" class="lightbox-close" id="lbClose" aria-label="Close">×</button>
+    <div id="lbBody"></div>
+  </div>
+</div>
+
+<script src="data/showcase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
