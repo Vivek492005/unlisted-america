@@ -312,3 +312,48 @@ html.pl.sf-reveal body,html.pl.pl-done body{animation:none}
   .btn-showcase-pill,.btn-showcase-pill .pill-arrow{transition:none}
   .btn-showcase-pill::after,.btn-showcase-pill .pill-arrow{animation:none}
 }
+
+/* ---------- Showcase pill: glittering red, always ---------- */
+.btn-showcase-pill{
+  border-color:#7A0819;color:#FFF8EC;
+  background:linear-gradient(115deg,#9E0C24 0%,#C8102E 32%,#FF2E4D 52%,#D81136 72%,#8F0A20 100%);
+  background-size:220% 100%;
+  text-shadow:0 1px 2px rgba(90,4,18,.45);
+  animation:showcase-pill-glitter-bg 3.2s ease-in-out infinite,
+            showcase-pill-glow 2.4s ease-in-out infinite}
+.btn-showcase-pill::before{content:"";position:absolute;inset:0;border-radius:inherit;
+  z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 14% 28%,rgba(255,255,255,.95) 0 1.6px,rgba(255,255,255,0) 3.5px),
+    radial-gradient(circle at 38% 72%,rgba(255,255,255,.85) 0 1.3px,rgba(255,255,255,0) 3px),
+    radial-gradient(circle at 63% 22%,rgba(255,255,255,.95) 0 1.8px,rgba(255,255,255,0) 4px),
+    radial-gradient(circle at 84% 66%,rgba(255,255,255,.85) 0 1.3px,rgba(255,255,255,0) 3px),
+    radial-gradient(circle at 94% 30%,rgba(255,255,255,.8) 0 1.2px,rgba(255,255,255,0) 3px),
+    linear-gradient(105deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.38) 50%,rgba(255,255,255,0) 62%);
+  background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 100%,260% 100%;
+  background-position:0 0,0 0,0 0,0 0,0 0,130% 0;
+  background-repeat:no-repeat;
+  animation:showcase-pill-shine 2.6s ease-in-out infinite,
+            showcase-pill-twinkle 1.7s ease-in-out infinite}
+.btn-showcase-pill .pill-dot,.btn-showcase-pill .pill-arrow{position:relative;z-index:1}
+.btn-showcase-pill .pill-dot{background:#FFF8EC;
+  box-shadow:0 0 6px 2px rgba(255,248,236,.85),0 0 0 4px rgba(255,248,236,.22)}
+.btn-showcase-pill::after{border-color:rgba(255,46,77,.7)}
+@keyframes showcase-pill-glitter-bg{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
+@keyframes showcase-pill-shine{
+  0%{background-position:0 0,0 0,0 0,0 0,0 0,130% 0}
+  55%,100%{background-position:0 0,0 0,0 0,0 0,0 0,-40% 0}}
+@keyframes showcase-pill-twinkle{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes showcase-pill-glow{
+  0%,100%{box-shadow:0 14px 32px -12px rgba(200,16,46,.75),0 0 0 0 rgba(255,46,77,.45)}
+  50%{box-shadow:0 18px 40px -12px rgba(255,46,77,.9),0 0 26px 4px rgba(255,46,77,.5)}}
+.btn-showcase-pill:hover,.btn-showcase-pill:focus-visible{
+  background:linear-gradient(115deg,#B30E2B 0%,#E01338 35%,#FF4763 55%,#E01338 78%,#A50C26 100%);
+  background-size:220% 100%;border-color:#7A0819;color:#FFFDF8;
+  transform:translateY(-2px) scale(1.02)}
+.btn-showcase-pill:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+  .btn-showcase-pill,.btn-showcase-pill::before,.btn-showcase-pill::after,
+  .btn-showcase-pill .pill-arrow{animation:none}
+  .btn-showcase-pill{background-position:50% 0}
+}
