@@ -10,10 +10,19 @@
     });
   }
   function catIndex(cat) { var i = CATEGORIES.indexOf(cat); return i < 0 ? 0 : i; }
-  function panelHTML(item) {
+  /* Real homepage screenshot via WordPress mShots, derived from the entry's
+     own url. Fades in over the tint panel; if it errors or is still
+     generating, the tint + initial underneath remains the visual. */
+  function shotURL(item, w) {
+    return "https://s0.wp.com/mshots/v1/" + encodeURIComponent(item.url || "") + "?w=" + (w || 800);
+  }
+  function panelHTML(item, big) {
     var initial = esc((item.name || "?").trim().charAt(0).toUpperCase());
     return '<div class="panel tint-' + catIndex(item.category) + '" role="img" aria-label="Homepage of ' +
       esc(item.name) + ' by ' + esc(item.credit) + ' — reference design">' +
+      '<img class="panel-shot" src="' + esc(shotURL(item, big ? 1200 : 800)) + '" alt="" aria-hidden="true" ' +
+      'loading="lazy" decoding="async" width="800" height="500" ' +
+      'onload="this.classList.add(\'is-loaded\')" onerror="this.remove()">' +
       '<span class="panel-initial" aria-hidden="true">' + initial + "</span>" +
       '<span class="panel-cat">' + esc(item.category) + "</span>" +
       '<span class="panel-name">' + esc(item.name) + "</span></div>";
@@ -139,7 +148,7 @@
     domain.categories.forEach(function (c) { if (slug(c) === params.get("type")) activeType = c; });
     var title = $("#pageTitle"), lede = $("#pageLede"), crumb = $("#pageCrumb"), nav = $("#domainNav");
     var all = itemsIn(domain);
-    document.title = domain.name + " — Showcase · Practice demo";
+    document.title = domain.name + " — Showcase · Unlisted America";
     if (title) title.textContent = domain.name;
     if (crumb) crumb.textContent = domain.name;
     if (lede) lede.textContent = all.length + " reference designs across " + domain.categories.length + " business types. Every one is a reference by its credited studio, not our work.";
@@ -204,7 +213,7 @@
     lastFocus = document.activeElement;
     var bullets = (item.teardown || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
     var tags = (item.styles || []).map(function (s) { return '<span class="tag">' + esc(s) + "</span>"; }).join("");
-    lbBody.innerHTML = panelHTML(item) +
+    lbBody.innerHTML = panelHTML(item, true) +
       '<div class="lightbox-body"><span class="chip chip-ref">Reference</span>' +
       '<h3 id="lbTitle">' + esc(item.name) + "</h3>" +
       '<p class="credit">' + creditLine(item) + " · " + esc(item.category) + "</p>" +

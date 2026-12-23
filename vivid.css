@@ -1,0 +1,110 @@
+/* =====================================================================
+   vivid.css — loads LAST, after combo.css. Founder verdict: the light
+   look stays, but it was "dull and faded". This layer saturates the
+   light theme: warm gradient washes, glowing red, deep card shadows,
+   screenshots that pop. Remove this file's <link> to roll back.
+   Body text contrast kept >= 4.5:1; overflow guards untouched.
+   ===================================================================== */
+
+:root{
+  --cream:#FFF6E8; --cream-2:#FFE9D2; --ink:#100F12; --ink-2:#33302B;
+  --red:#D90429; --red-dark:#A60320; --line:#F0C9A8; --card:#FFFFFF;
+  --amber:#FF8A00; --rose:#FF4D6D;
+  --shadow:0 24px 48px -18px rgba(169,3,32,.28),0 6px 16px rgba(16,15,18,.12);
+}
+body{background:
+  radial-gradient(1100px 620px at 88% -6%,rgba(255,138,0,.20),transparent 60%),
+  radial-gradient(900px 560px at -10% 22%,rgba(255,77,109,.14),transparent 60%),
+  linear-gradient(180deg,#FFF9EF,#FFF3E0 46%,#FFEEDD)}
+::selection{background:var(--red);color:#fff}
+
+/* Sections: saturated warm washes instead of flat cream */
+.section-alt{border:0;background:
+  radial-gradient(900px 480px at 100% 0,rgba(255,138,0,.22),transparent 58%),
+  radial-gradient(760px 460px at 0 100%,rgba(217,4,41,.10),transparent 58%),
+  linear-gradient(180deg,#FFF1DC,#FFE3C4 55%,#FFDDB8)}
+.section-dark{background:
+  radial-gradient(900px 520px at 85% 0,rgba(217,4,41,.42),transparent 60%),
+  radial-gradient(700px 460px at 0 100%,rgba(255,138,0,.28),transparent 60%),
+  linear-gradient(160deg,#17121A,#241016 58%,#2B0E16)}
+
+/* Type: bigger, blacker, red that glows */
+h1{font-size:clamp(3rem,7.4vw,6rem);font-weight:900;letter-spacing:-.03em;color:var(--ink)}
+h1 em{color:var(--red);
+  background:linear-gradient(92deg,#D90429,#FF4D6D 55%,#FF8A00);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h2{color:var(--ink)}
+.eyebrow{color:var(--red-dark);font-weight:700}
+.eyebrow .rule{background:linear-gradient(90deg,var(--red),var(--amber));height:3px;border-radius:3px}
+.lede,.section-lede{color:#2E2A26}
+.hero-canvas{filter:saturate(1.7) contrast(1.12)}
+
+/* Buttons: solid red with a real glow */
+.btn-red{background:linear-gradient(135deg,#E9042B,#B60321);color:#fff;
+  box-shadow:0 14px 30px -10px rgba(217,4,41,.65),0 3px 10px rgba(217,4,41,.35)}
+.btn-red:hover{background:linear-gradient(135deg,#F40A33,#C20324);
+  box-shadow:0 20px 40px -12px rgba(217,4,41,.75),0 4px 12px rgba(217,4,41,.4)}
+.btn-ink{box-shadow:0 14px 30px -12px rgba(16,15,18,.55)}
+.btn-whatsapp{background:linear-gradient(135deg,#22C55E,#128C4B);
+  box-shadow:0 14px 30px -10px rgba(18,140,75,.6)}
+
+/* Stats band: red-to-ink gradient, amber numbers */
+.stats{background:linear-gradient(100deg,#8F0218,#D90429 42%,#3A0A18);
+  border-radius:28px;box-shadow:0 30px 60px -24px rgba(169,3,32,.6)}
+.stats .stat-num,.stats strong{color:#FFC24D}
+.stats{color:#FFF3E4}
+
+/* Marquee: hotter red, cream type, lifted shadow */
+.hero .marquee{background:linear-gradient(90deg,#B60321,#E9042B 50%,#B60321);
+  color:#FFF6E8;box-shadow:0 24px 44px -20px rgba(169,3,32,.65)}
+
+/* Cards: white, deep warm shadow, screenshot pops on hover */
+.card,.feature-card{background:#fff;border:1px solid rgba(217,4,41,.14);
+  box-shadow:0 20px 44px -20px rgba(120,40,10,.35),0 4px 14px rgba(16,15,18,.08)}
+.card:hover{box-shadow:0 34px 64px -22px rgba(169,3,32,.45),0 8px 20px rgba(16,15,18,.12)}
+.panel .panel-shot{filter:saturate(1.22) contrast(1.06)}
+.card:hover .panel .panel-shot{filter:saturate(1.45) contrast(1.1)}
+.panel{box-shadow:inset 0 0 0 1px rgba(16,15,18,.12),0 10px 24px -12px rgba(120,40,10,.5)}
+.chip-ref{background:var(--red);color:#fff;box-shadow:0 6px 16px -6px rgba(217,4,41,.7)}
+.tag{background:#FFE3C4;color:#7A2E00;border:1px solid #F5C48F}
+.credit{color:#3A352E}
+.visit-link{color:var(--red-dark);font-weight:700}
+.want-btn{color:var(--red-dark);font-weight:800}
+
+/* Filters: active pill glows red */
+.filter-btn{border-color:rgba(169,3,32,.4);background:rgba(255,255,255,.85);color:var(--ink)}
+.filter-btn:hover{background:#FFE3C4;color:var(--ink)}
+.filter-btn.active,.domain-nav .filter-btn[aria-current]{
+  background:linear-gradient(135deg,#E9042B,#B60321);border-color:transparent;color:#fff;
+  box-shadow:0 12px 26px -10px rgba(217,4,41,.7)}
+.filter-ind{background:linear-gradient(135deg,#E9042B,#B60321);
+  box-shadow:0 12px 26px -10px rgba(217,4,41,.7)}
+
+/* Collections rows: warm hover wash */
+.collections a:hover,.collections li:hover{background:linear-gradient(90deg,rgba(255,138,0,.16),rgba(217,4,41,.08))}
+
+/* Quiz + founders + contact: saturated accents */
+.quiz{border:2px solid rgba(217,4,41,.35);
+  box-shadow:0 30px 60px -26px rgba(169,3,32,.5)}
+.founder-photo{background:linear-gradient(140deg,#D90429,#FF8A00);
+  box-shadow:0 22px 44px -18px rgba(217,4,41,.55)}
+.contact-card{border:1px solid rgba(217,4,41,.22);
+  box-shadow:0 20px 44px -22px rgba(120,40,10,.4)}
+
+/* Footer: ink with a hot top edge */
+.site-footer{border-top:4px solid transparent;
+  border-image:linear-gradient(90deg,var(--red),var(--amber),var(--rose)) 1;
+  background:linear-gradient(180deg,#17121A,#100F12)}
+
+/* Header pill: warmer glass, red wordmark pop */
+.site-header{background:rgba(255,246,232,.82);
+  box-shadow:0 16px 36px -18px rgba(169,3,32,.4)}
+.wordmark span{color:var(--red)}
+
+@media(max-width:560px){
+  h1{font-size:clamp(2.7rem,13vw,3.4rem)}
+  .stats{border-radius:20px}
+}
+@media(prefers-reduced-motion:reduce){
+  .panel .panel-shot{transition:none}
+}
