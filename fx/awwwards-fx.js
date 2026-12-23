@@ -21,6 +21,81 @@
       { rootMargin: "80px 0px" }).observe(el);
   }
 
+
+  /* ==================================================================
+     0. Split-flap departure-board intro (flag theme).
+     Runs only on the home page, only when the head script set html.pl
+     (first visit this session + motion allowed). Tiles flip through
+     characters and settle on UNLISTED / AMERICA, then the board
+     curtains up into the hero. Click/tap/key skips. Safety timeout
+     force-hides by 1.9s; if this file fails, CSS reveals the page.
+     ================================================================== */
+  (function splitFlapIntro() {
+    var root = document.documentElement;
+    if (!root.classList.contains("pl") || reduced) return;
+    if (!document.querySelector(".hero")) { root.classList.remove("pl"); return; }
+    modules.push("split-flap-intro");
+    var WORDS = ["UNLISTED", "AMERICA"];
+    var CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ★·";
+    var overlay = document.createElement("div");
+    overlay.className = "sf-intro";
+    overlay.setAttribute("role", "presentation");
+    overlay.setAttribute("aria-hidden", "true");
+    var stars = "";
+    for (var s = 0; s < 7; s++) stars += '<i style="animation-delay:' + (s * 70) + 'ms">★</i>';
+    var rows = WORDS.map(function (w) {
+      return '<div class="sf-row">' + w.split("").map(function () {
+        return '<span class="sf-tile"><b>·</b></span>';
+      }).join("") + "</div>";
+    }).join("");
+    overlay.innerHTML =
+      '<div class="sf-stars">' + stars + "</div>" +
+      '<div class="sf-board">' + rows + '<div class="sf-strip"></div>' +
+      '<div class="sf-line">Now boarding <span class="sf-dot">·</span> your business</div></div>';
+    document.body.appendChild(overlay);
+    var tiles = Array.prototype.slice.call(overlay.querySelectorAll(".sf-tile"));
+    var line = overlay.querySelector(".sf-line");
+    var done = false, timers = [];
+    function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+    function finish() {
+      if (done) return; done = true;
+      timers.forEach(clearTimeout);
+      tiles.forEach(function (t, i) {
+        t.firstChild.textContent = (WORDS[0] + WORDS[1])[i];
+        t.classList.remove("sf-flip");
+      });
+      line.classList.add("sf-on");
+      root.classList.add("sf-reveal");
+      requestAnimationFrame(function () { overlay.classList.add("sf-lift"); });
+      setTimeout(function () {
+        overlay.remove();
+        root.classList.remove("pl", "sf-reveal");
+      }, 500);
+      removeEventListener("keydown", finish);
+    }
+    overlay.addEventListener("pointerdown", finish);
+    addEventListener("keydown", finish);
+    later(finish, 1150);            /* flips+hold done → curtain */
+    later(function () {             /* absolute safety */
+      if (overlay.isConnected) { overlay.remove(); root.classList.remove("pl", "sf-reveal"); }
+    }, 1900);
+    var flat = WORDS.join("");
+    tiles.forEach(function (tile, i) {
+      var settleAt = 260 + i * 42;  /* last tile settles ~890ms */
+      var iv = setInterval(function () {
+        tile.firstChild.textContent = CHARS[Math.floor(Math.random() * CHARS.length)];
+        tile.classList.remove("sf-flip"); void tile.offsetWidth; tile.classList.add("sf-flip");
+      }, 72);
+      later(function () {
+        clearInterval(iv);
+        tile.firstChild.textContent = flat[i];
+        tile.classList.remove("sf-flip"); void tile.offsetWidth; tile.classList.add("sf-flip");
+        if (i === tiles.length - 1) line.classList.add("sf-on");
+      }, settleAt);
+      timers.push(iv);
+    });
+  })();
+
   /* ==================================================================
      1a. DISC — elastic overscroll wordmark in the footer.
      A giant UNLISTED AMERICA that stretches when you push past the
