@@ -24,7 +24,7 @@
     will-change:transform}
   .fx-3d .card-grid.aw-live:not(.is-list) .card:not(:hover):not(.is-tilt):not(.fx-ghost){
     transition:box-shadow .35s ease;   /* JS lerp owns the transform smoothing */
-    transform:perspective(1000px)
+    transform:perspective(820px)
       rotateY(var(--aw-ry,0deg))
       translate3d(var(--aw-mx,0px),calc(var(--aw-y,0px) + var(--aw-my,0px)),0)
       scale(var(--aw-s,1))}
@@ -33,9 +33,22 @@
 /* ---------- 4a. Shah: gooey accent word + 5a. Gremlin living letters  */
 .aw-ch{display:inline-block;will-change:transform}
 .hero h1.aw-free .w{overflow:visible}          /* entrance mask lifts once done */
-.hero h1 em.aw-gooing{filter:url(#aw-goo);
-  /* solid fill while melting: gradient-clip + SVG filter can blank in Safari */
-  background:none;-webkit-text-fill-color:currentColor;color:var(--red)}
+/* "Yet." at rest: NO filter, NO background-clip:text on <em> itself.
+   clip:text on a parent whose letter spans are transformed/will-change
+   breaks in Chrome: the gradient paints as a solid red bar behind
+   transparent text. Each letter carries its own gradient instead, so
+   the word is always readable; without letter spans it is solid red. */
+.hero h1 em{filter:none;background:none;
+  -webkit-text-fill-color:currentColor;color:var(--red)}
+.hero h1 em .aw-ch{will-change:auto;
+  background:linear-gradient(92deg,#D90429,#FF4D6D 55%,#FF8A00);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent}
+/* goo filter exists ONLY while .aw-gooing is on (JS removes it on
+   leave, on finish, and via a safety timeout); solid fill while melting */
+.hero h1 em.aw-gooing{filter:url(#aw-goo);background:none;color:var(--red)}
+.hero h1 em.aw-gooing .aw-ch{background:none;
+  -webkit-text-fill-color:currentColor}
 .aw-goo-svg{position:absolute;width:0;height:0;overflow:hidden}
 
 /* ---------- 2. Norry: giant outlined brand text, scroll fill -------- */
@@ -45,8 +58,9 @@
   font-size:23vw;line-height:1;letter-spacing:-.03em;white-space:nowrap;
   transform:rotate(-90deg)}
 .aw-giant .aw-giant-line{color:transparent;
-  -webkit-text-stroke:1.5px rgba(217,4,41,.16)}
-.aw-giant .aw-giant-fill{color:rgba(217,4,41,.075);
+  -webkit-text-stroke:2.5px rgba(217,4,41,.38)}
+.aw-giant .aw-giant-fill{color:rgba(217,4,41,.20);
+  -webkit-text-stroke:2.5px rgba(217,4,41,.30);
   clip-path:inset(100% 0 0 0)}
 /* content rides above the giant word; opaque section washes cover it,
    plain sections let it show through — that contrast is the effect */
@@ -66,8 +80,8 @@ main,.site-footer{position:relative;z-index:1}
 .aw-orbs-host>.wrap{position:relative;z-index:2}
 
 /* ---------- 3b. Crusoe: pulsing hotspot pins on the hero map -------- */
-.aw-hotspots{position:absolute;inset:0;z-index:1;pointer-events:none}
-.aw-pin{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;
+.aw-hotspots{position:absolute;inset:0;z-index:6;pointer-events:none}
+.aw-pin{position:absolute;z-index:2;width:44px;height:44px;margin:-22px 0 0 -22px;
   border:0;background:none;cursor:pointer;pointer-events:auto;
   display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 .aw-pin i{position:relative;display:block;width:12px;height:12px;border-radius:50%;
@@ -82,10 +96,10 @@ main,.site-footer{position:relative;z-index:1}
   transform:translate(-50%,6px) scale(.92);transform-origin:50% 100%;
   background:#100F12;color:#FFF6E8;font:700 .72rem/1 var(--sans);
   letter-spacing:.04em;padding:8px 11px;border-radius:99px;white-space:nowrap;
-  opacity:0;pointer-events:none;transition:opacity .25s ease,transform .35s cubic-bezier(.2,1.4,.4,1);
+  opacity:0;pointer-events:none;z-index:3;transition:opacity .25s ease,transform .35s cubic-bezier(.2,1.4,.4,1);
   box-shadow:0 14px 28px -10px rgba(16,15,18,.55)}
 .aw-pin .aw-tip b{color:#FFC24D;font-weight:800}
-.aw-pin:hover .aw-tip,.aw-pin:focus-visible .aw-tip,.aw-pin.aw-open .aw-tip{
+.aw-pin:hover .aw-tip,.aw-pin:focus .aw-tip,.aw-pin:focus-visible .aw-tip,.aw-pin.aw-open .aw-tip{
   opacity:1;transform:translate(-50%,0) scale(1)}
 .aw-pin:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radius:50%}
 @media (max-width:760px){.aw-hotspots{display:none}}
