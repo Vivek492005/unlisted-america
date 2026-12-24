@@ -141,52 +141,85 @@ main,.site-footer{position:relative;z-index:1}
   .aw-wordmark{transform:none!important}
 }
 
-/* ---------- Split-flap departure-board intro (flag theme) ----------
-   Replaces the US-map preloader: its overlay/counter are switched off here
-   (awwwards.css loads last). The board itself is built by awwwards-fx.js;
-   if JS fails, no overlay exists and the hold below reveals the page. */
+/* ---------- Animated logo-artwork intro ----------
+   Skyline/Liberty layer rises, plane flies in with contrail, DOM
+   split-flap board (navy star row + red stripe row + star tile)
+   flip-settles, tagline lands, curtain lifts. Built by
+   awwwards-fx.js; if JS fails, no overlay and the hold reveals page.
+   Rollback: remove awwwards.css link + fx script tag. */
 html.pl::before,html.pl::after{display:none!important;animation:none!important}
 html.pl body{animation:sf-hold 4.5s step-end}
 html.pl.sf-reveal body,html.pl.pl-done body{animation:none}
 @keyframes sf-hold{from{visibility:hidden}to{visibility:visible}}
-.sf-intro{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:clamp(14px,3vh,26px);
-  background:radial-gradient(900px 520px at 50% 38%,#FFF8EC,var(--cream) 70%);
-  transition:transform .6s cubic-bezier(.7,0,.3,1);cursor:pointer}
+.sf-intro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(1000px 600px at 50% 36%,#FFF9ED,var(--cream) 72%);
+  transition:transform .6s cubic-bezier(.7,0,.3,1);cursor:pointer;overflow:hidden}
 .sf-intro.sf-lift{transform:translateY(-101%)}
-.sf-stars{display:flex;gap:clamp(8px,2vw,16px);color:#0A3161;font-size:clamp(.7rem,2vw,1rem)}
-.sf-stars i{font-style:normal;opacity:0;animation:sf-star .5s ease forwards,sf-twinkle 1.6s ease-in-out .6s infinite alternate}
-@keyframes sf-star{to{opacity:1}}
-@keyframes sf-twinkle{from{transform:scale(1);opacity:.65}to{transform:scale(1.35);opacity:1}}
-.sf-board{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.4vw,12px);
-  padding:clamp(16px,3.4vw,30px) clamp(18px,4vw,38px);border-radius:18px;
-  background:linear-gradient(180deg,#0D3B73,#0A3161 55%,#08264C);
-  box-shadow:0 40px 80px -30px rgba(10,49,97,.55),inset 0 1px 0 rgba(255,255,255,.25)}
-.sf-row{display:flex;gap:clamp(3px,.8vw,7px)}
-.sf-tile{position:relative;width:clamp(30px,7.2vw,58px);height:clamp(44px,10.4vw,82px);
-  display:grid;place-items:center;border-radius:7px;overflow:hidden;
-  background:linear-gradient(180deg,#123E78 0 49%,#0A3161 50%,#0D3870 51% 100%);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 -14px 20px rgba(0,0,0,.28);
-  color:#FFF6E8;font:800 clamp(1.5rem,5.4vw,3.1rem)/1 "Inter Tight",var(--sans);
-  letter-spacing:.01em}
-.sf-tile::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;
-  background:rgba(0,0,0,.45);box-shadow:0 1px 0 rgba(255,255,255,.12)}
-.sf-tile b{font-weight:800;display:block}
-.sf-tile{perspective:300px}
-.sf-tile b{transform-origin:50% 50%}
+.sf-stage{position:relative;width:min(1520px,97vw);text-align:center}
+.sf-intro::before{content:"";position:absolute;width:min(72vmin,760px);height:min(72vmin,760px);border-radius:50%;
+  left:50%;top:16%;transform:translateX(-50%);opacity:.16;
+  background:radial-gradient(circle,#E63A2E 0 58%,transparent 71%)}
+.sf-intro::after{content:"";position:absolute;inset:auto -10% -18% -10%;height:46%;opacity:.5;
+  background:linear-gradient(174deg,transparent 46%,rgba(200,16,46,.35) 47% 54%,transparent 55%),
+             linear-gradient(174deg,transparent 58%,rgba(10,49,97,.35) 59% 66%,transparent 67%)}
+.sf-skyline{display:block;width:100%;margin:0 0 -6.5% 0;opacity:0;
+  animation:sf-rise .95s cubic-bezier(.2,.7,.3,1) .05s forwards}
+@keyframes sf-rise{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
+.sf-plane{position:absolute;right:-2%;top:-11%;width:min(72%,980px);opacity:0;z-index:2;
+  animation:sf-fly 2.15s cubic-bezier(.25,.7,.3,1) .3s forwards}
+@keyframes sf-fly{
+  0%{opacity:0;transform:translate(-58vw,24vh) rotate(-5deg) scale(.82)}
+  18%{opacity:1}
+  72%{transform:translate(1.5vw,-1.2vh) rotate(1deg) scale(1.015)}
+  100%{opacity:1;transform:none}}
+.sf-board{position:relative;z-index:1;display:flex;flex-direction:column;gap:clamp(4px,.9vw,8px);
+  padding:clamp(10px,1.6vw,22px);border-radius:clamp(10px,2vw,18px);
+  background:linear-gradient(180deg,#3A3F46,#23262B 12%,#17191D 88%,#2B2F36);
+  box-shadow:0 44px 84px -30px rgba(10,49,97,.5),inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(0,0,0,.5);
+  opacity:0;animation:sf-board-in .8s cubic-bezier(.2,.8,.3,1.15) .45s forwards}
+@keyframes sf-board-in{from{opacity:0;transform:translateY(54px) scale(.94)}to{opacity:1;transform:none}}
+.sf-row{display:flex;gap:clamp(3px,.7vw,6px)}
+.sf-tile{--tw:min(172px,11.4vw);position:relative;flex:1;height:calc(var(--tw)*1.08);
+  display:grid;place-items:center;border-radius:clamp(4px,.8vw,8px);overflow:hidden;
+  color:#FFF6E8;font:800 clamp(1.5rem,6.4vw,5.6rem)/1 "Inter Tight",var(--sans);
+  text-shadow:0 2px 10px rgba(0,0,0,.35);perspective:300px}
+.sf-row-1 .sf-tile{background:linear-gradient(180deg,#11407E 0 49%,#0A3161 50%,#0D3870 51% 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 -16px 22px rgba(0,0,0,.3)}
+.sf-row-1 .sf-tile::before{content:"★";position:absolute;top:4%;left:0;right:0;
+  font-size:clamp(.55rem,1.7vw,1.3rem);color:#FFF6E8;text-shadow:none}
+.sf-row-2 .sf-tile{background:
+  repeating-linear-gradient(180deg,#C8102E 0 16%,#FFF1DC 16% 32%,#C8102E 32% 48%,#FFF1DC 48% 50%,#B30D28 50% 66%,#F7E7CE 66% 82%,#C8102E 82% 100%);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),inset 0 -16px 22px rgba(0,0,0,.28)}
+.sf-row-2 .sf-tile:last-child{background:linear-gradient(180deg,#11407E 0 49%,#0A3161 50%,#0D3870 51% 100%)}
+.sf-tile::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;z-index:2;
+  background:rgba(0,0,0,.45);box-shadow:0 1px 0 rgba(255,255,255,.14)}
+.sf-tile b{font-weight:800;display:block;transform-origin:50% 50%}
 .sf-tile.sf-flip b{animation:sf-flip .17s cubic-bezier(.3,.7,.4,1)}
 @keyframes sf-flip{0%{transform:rotateX(82deg);opacity:.25}55%{transform:rotateX(-14deg);opacity:1}100%{transform:rotateX(0);opacity:1}}
-.sf-strip{width:100%;height:7px;border-radius:99px;transform:scaleX(0);transform-origin:left;
-  transition:transform .55s cubic-bezier(.7,0,.3,1);
-  background:repeating-linear-gradient(90deg,var(--red) 0 46px,#FFF6E8 46px 92px)}
-.sf-strip.sf-on{transform:scaleX(1)}
-.sf-line{font:700 clamp(.68rem,2vw,.82rem)/1 var(--sans);letter-spacing:.3em;
-  text-transform:uppercase;color:#FFF6E8;opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease}
+.sf-line{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,18px);
+  margin-top:clamp(16px,3.4vh,30px);font:800 clamp(.78rem,3.2vw,1.55rem)/1 var(--sans);
+  letter-spacing:.24em;white-space:nowrap;text-transform:uppercase;color:#0A3161;
+  opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.3,1.2)}
+.sf-line em{font-style:normal;color:var(--red)}
+.sf-line .sf-dot{color:var(--red);margin-left:-.32em}
 .sf-line.sf-on{opacity:1;transform:none}
-.sf-line .sf-dot{color:#FF8A9B}
+.sf-wing{width:clamp(34px,7vw,74px);height:12px;flex:none;
+  background:repeating-linear-gradient(180deg,#0A3161 0 3px,transparent 3px 6px);
+  clip-path:polygon(0 0,100% 0,88% 100%,12% 100%)}
+.sf-wing-r{transform:scaleX(-1)}
+.sf-paper{width:clamp(16px,3vw,24px);height:auto;color:var(--red);flex:none;
+  transform:rotate(8deg)}
 .sf-skip{position:absolute;right:18px;bottom:16px;font:600 .72rem/1 var(--sans);
   letter-spacing:.18em;text-transform:uppercase;color:rgba(20,22,26,.55);
   border:1px solid rgba(20,22,26,.25);border-radius:99px;padding:8px 14px;background:rgba(255,248,236,.7)}
+@media (max-width:640px){
+  .sf-stage{width:98vw}
+  .sf-skyline{width:138%;margin:0 0 -9% -19%}
+  .sf-plane{width:96%;right:-6%;top:-24%}
+  .sf-tile{height:calc(var(--tw)*1.62);font-size:clamp(1.6rem,8.6vw,2.4rem)}
+  .sf-line{font-size:.82rem;letter-spacing:.18em;margin-top:22px}
+  .sf-intro::before{width:118vmin;height:118vmin;top:8%}
+}
 @media (prefers-reduced-motion:reduce){.sf-intro{display:none}}
 
 /* ---------- Hero map blend: calm zone behind the headline ----------
