@@ -357,3 +357,8 @@ html.pl.sf-reveal body,html.pl.pl-done body{animation:none}
   .btn-showcase-pill .pill-arrow{animation:none}
   .btn-showcase-pill{background-position:50% 0}
 }
+
+/* Brand logo (split-flap UA icon + board) */
+.wordmark{display:inline-flex;align-items:center;gap:.5rem}
+.brand-icon{width:36px;height:36px;border-radius:8px;object-fit:cover;flex:none}
+.footer-logo{display:block;width:min(260px,80%);height:auto;border-radius:10px;margin-bottom:.9rem}
