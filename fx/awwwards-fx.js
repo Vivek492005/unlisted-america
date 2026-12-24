@@ -23,7 +23,7 @@
 
 
   /* ==================================================================
-     0. Split-flap departure-board intro (flag theme).
+     0. Animated logo-artwork intro (skyline, plane, split-flap board).
      Runs only on the home page, only when the head script set html.pl
      (first visit this session + motion allowed). Tiles flip through
      characters and settle on UNLISTED / AMERICA, then the board
@@ -35,28 +35,33 @@
     if (!root.classList.contains("pl") || reduced) return;
     if (!document.querySelector(".hero")) { root.classList.remove("pl"); return; }
     modules.push("split-flap-intro");
-    var WORDS = ["UNLISTED", "AMERICA"];
+    /* Animated version of the logo artwork: skyline rises, plane flies
+       in with its contrail, split-flap board flips to UNLISTED /
+       AMERICA★, tagline lands, curtain lifts into the hero. */
+    var WORDS = ["UNLISTED", "AMERICA★"];
     var CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ★·";
     var overlay = document.createElement("div");
     overlay.className = "sf-intro";
     overlay.setAttribute("role", "presentation");
     overlay.setAttribute("aria-hidden", "true");
-    var stars = "";
-    for (var s = 0; s < 7; s++) stars += '<i style="animation-delay:' + (s * 110) + 'ms">★</i>';
-    var rows = WORDS.map(function (w) {
-      return '<div class="sf-row">' + w.split("").map(function () {
+    var rows = WORDS.map(function (w, r) {
+      return '<div class="sf-row sf-row-' + (r + 1) + '">' + w.split("").map(function () {
         return '<span class="sf-tile"><b>·</b></span>';
       }).join("") + "</div>";
     }).join("");
     overlay.innerHTML =
-      '<div class="sf-stars">' + stars + "</div>" +
-      '<div class="sf-board">' + rows + '<div class="sf-strip"></div>' +
-      '<div class="sf-line">Now boarding <span class="sf-dot">·</span> your business</div></div>' +
+      '<div class="sf-stage">' +
+      '<img class="sf-skyline" src="img/intro-skyline.webp" alt="">' +
+      '<img class="sf-plane" src="img/intro-plane.webp" alt="">' +
+      '<div class="sf-board">' + rows + "</div>" +
+      '<div class="sf-line"><span class="sf-wing"></span>Now boarding<span class="sf-dot">:</span> <em>your business</em>' +
+      '<svg class="sf-paper" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z" fill="currentColor"/></svg>' +
+      '<span class="sf-wing sf-wing-r"></span></div>' +
+      "</div>" +
       '<div class="sf-skip">Skip intro</div>';
     document.body.appendChild(overlay);
     var tiles = Array.prototype.slice.call(overlay.querySelectorAll(".sf-tile"));
     var line = overlay.querySelector(".sf-line");
-    var strip = overlay.querySelector(".sf-strip");
     var done = false, timers = [];
     function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
     function finish() {
@@ -66,7 +71,6 @@
         t.firstChild.textContent = (WORDS[0] + WORDS[1])[i];
         t.classList.remove("sf-flip");
       });
-      strip.classList.add("sf-on");
       line.classList.add("sf-on");
       root.classList.add("sf-reveal");
       requestAnimationFrame(function () { overlay.classList.add("sf-lift"); });
@@ -78,13 +82,13 @@
     }
     overlay.addEventListener("pointerdown", finish);
     addEventListener("keydown", finish);
-    later(finish, 3050);            /* settle ~2.3s + strip/line + hold → curtain */
+    later(finish, 3350);            /* settle ~2.45s + tagline + hold → curtain */
     later(function () {             /* absolute safety */
       if (overlay.isConnected) { overlay.remove(); root.classList.remove("pl", "sf-reveal"); }
     }, 4400);
     var flat = WORDS.join("");
     tiles.forEach(function (tile, i) {
-      var settleAt = 700 + i * 115; /* wave L→R, last tile settles ~2.31s */
+      var settleAt = 850 + i * 105; /* wave L→R, last tile settles ~2.43s */
       var iv = setInterval(function () {
         tile.firstChild.textContent = CHARS[Math.floor(Math.random() * CHARS.length)];
         tile.classList.remove("sf-flip"); void tile.offsetWidth; tile.classList.add("sf-flip");
@@ -93,7 +97,7 @@
         clearInterval(iv);
         tile.firstChild.textContent = flat[i];
         tile.classList.remove("sf-flip"); void tile.offsetWidth; tile.classList.add("sf-flip");
-        if (i === tiles.length - 1) { strip.classList.add("sf-on"); later(function () { line.classList.add("sf-on"); }, 320); }
+        if (i === tiles.length - 1) later(function () { line.classList.add("sf-on"); }, 260);
       }, settleAt);
       timers.push(iv);
     });
